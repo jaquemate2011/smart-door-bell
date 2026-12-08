@@ -43,6 +43,14 @@
         <button id="btn-open-qr-setup" class="btn btn-secondary" type="button">
           Crear / Imprimir Cartel QR
         </button>
+        <div class="utility-actions-grid">
+          <button id="btn-scan-qr-setup" class="btn btn-secondary" type="button">
+            Escanear QR de otra puerta
+          </button>
+          <button id="btn-share-app-setup" class="btn btn-whatsapp" type="button">
+            Compartir App
+          </button>
+        </div>
       </div>
 
       <!-- Paso 2: Portero activo escuchando llamadas -->
@@ -59,7 +67,7 @@
           Esperando que alguien toque el timbre desde el código QR.
         </p>
         <div class="peer-id-chip">
-          ID: <strong id="owner-peer-id-display">timbre-puerta-casa-01</strong>
+          ID único: <strong id="owner-peer-id-display">cargando...</strong>
         </div>
         <div class="standby-actions">
           <button id="btn-test-ring" class="btn btn-secondary" type="button">
@@ -72,9 +80,48 @@
         <button id="btn-open-qr-standby" class="btn btn-primary" type="button">
           Cartel QR y Dirección
         </button>
+        <div class="utility-actions-grid">
+          <button id="btn-scan-qr-standby" class="btn btn-secondary" type="button">
+            Escanear QR de otra puerta
+          </button>
+          <button id="btn-share-app-standby" class="btn btn-whatsapp" type="button">
+            Compartir App
+          </button>
+        </div>
       </div>
 
       <div id="owner-error" class="error-banner hidden" role="alert"></div>
+
+      <!-- Guía rápida para recibir timbres con pantalla apagada vía ntfy.sh -->
+      <section class="ntfy-guide-card" aria-label="Notificaciones con pantalla apagada">
+        <div class="ntfy-guide-header">
+          <span class="ntfy-badge">2° PLANO</span>
+          <h3 class="ntfy-guide-title">Recibí el timbre con el celular bloqueado</h3>
+        </div>
+
+        <div class="ntfy-channel-box">
+          <div class="ntfy-channel-info">
+            <span class="ntfy-channel-label">Código de Canal (ID de tu casa)</span>
+            <strong id="ntfy-channel-code" class="ntfy-channel-code">timbre-...</strong>
+          </div>
+          <button id="btn-copy-channel" class="btn-copy-mini" type="button">
+            Copiar
+          </button>
+        </div>
+
+        <ol class="ntfy-steps">
+          <li>
+            Instalá la app gratuita <strong>ntfy</strong> en tu celular (disponible en Google Play y App Store).
+          </li>
+          <li>
+            Abrí <strong>ntfy</strong>, tocá <strong>+</strong> (Suscribirse) y pegá este <strong>Código de Canal</strong>. Cuando alguien toque tu puerta te sonará una alerta urgente aunque la app esté cerrada.
+          </li>
+        </ol>
+
+        <button id="btn-test-ntfy" class="btn btn-secondary btn-sm" type="button">
+          Enviar notificación de prueba a ntfy
+        </button>
+      </section>
     </section>
 
     <footer class="info-footer">
@@ -168,6 +215,30 @@
     </div>
   </section>
 
+  <!-- Modal Escáner QR de otra puerta (html5-qrcode) -->
+  <section id="qr-scanner-modal" class="qr-modal no-print hidden" aria-label="Escanear código QR de otra puerta">
+    <div class="qr-modal-inner">
+      <div class="qr-modal-header">
+        <h2 class="qr-modal-title">Escanear QR de otra puerta</h2>
+        <button id="btn-close-scanner-modal" class="btn-icon-close" type="button" aria-label="Cerrar escáner">
+          ✕
+        </button>
+      </div>
+
+      <div class="scanner-card">
+        <p id="scanner-status-text" class="scanner-status-text">
+          Apuntá la cámara trasera al código QR de la puerta.
+        </p>
+        <div id="qr-reader" class="qr-reader-box"></div>
+        <div id="scanner-error" class="error-banner hidden" role="alert"></div>
+      </div>
+
+      <button id="btn-cancel-scanner" class="btn btn-secondary" type="button">
+        Cancelar
+      </button>
+    </div>
+  </section>
+
   <!-- Pantalla completa de llamada entrante / activa -->
   <section id="owner-call-screen" class="call-fullscreen hidden" aria-label="Video en vivo del visitante">
     <video id="owner-remote-video" class="remote-video-full" autoplay playsinline></video>
@@ -223,6 +294,7 @@
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

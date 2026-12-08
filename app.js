@@ -2,10 +2,9 @@
    Portero Visor Inteligente por QR — Lógica WebRTC (PeerJS) y Audio PWA
    ========================================================================== */
 
-// ID fijo compartido entre la puerta (index.html) y el panel del dueño (panel.html)
-const OWNER_PEER_ID = 'timbre-puerta-casa-01';
+// Claves de almacenamiento local y servidores STUN públicos (Wi-Fi / 4G / 5G)
+const OWNER_ID_STORAGE_KEY = 'portero_qr_owner_id_v1';
 
-// Servidores STUN públicos para atravesar NAT entre Wi-Fi y datos móviles (4G/5G)
 const PEER_CONFIG = {
   debug: 1,
   config: {
@@ -184,6 +183,77 @@ function checkSecureContext() {
 }
 
 /* ==========================================================================
+   ID ÚNICO PERMANENTE POR CASA (localStorage + PARÁMETRO ?id= EN URL)
+   ========================================================================== */
+const OwnerIdHelper = (() => {
+  function generateUniqueId() {
+    let suffix = '';
+    while (suffix.length < 6) {
+      suffix += Math.random().toString(36).substring(2, 8);
+    }
+    return `timbre-${suffix.substring(0, 6)}`;
+  }
+
+  function getOrCreateOwnerId() {
+    try {
+      const saved = localStorage.getItem(OWNER_ID_STORAGE_KEY);
+      if (saved && /^timbre-[a-zA-Z0-9_-]{4,32}$/.test(saved.trim())) {
+        return saved.trim();
+      }
+      const created = generateUniqueId();
+      localStorage.setItem(OWNER_ID_STORAGE_KEY, created);
+      return created;
+    } catch (_) {
+      return generateUniqueId();
+    }
+  }
+
+  function readTargetIdFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const id = String(params.get('id') || '').trim();
+    return /^[a-zA-Z0-9_-]{4,40}$/.test(id) ? id : '';
+  }
+
+  return {
+    getOrCreateOwnerId,
+    readTargetIdFromUrl
+  };
+})();
+
+/* ==========================================================================
+   NOTIFICACIONES URGENTES EN SEGUNDO PLANO (ntfy.sh)
+   ========================================================================== */
+async function sendNtfyDoorbellAlert(topicId, addressLine, isTest) {
+  if (!topicId) return false;
+  const panelUrl = new URL('./panel.html?autostart=1', window.location.href).href;
+  const endpoint = `https://ntfy.sh/${encodeURIComponent(topicId)}`;
+
+  const title = isTest ? 'Prueba de Portero Visor' : '¡Timbre en tu puerta!';
+  const body = isTest
+    ? '¡Configuración lista! Recibirás avisos urgentes aquí aunque la app esté cerrada o el celular bloqueado.'
+    : addressLine
+      ? `Alguien está tocando el timbre en ${addressLine}. Tocá para abrir la cámara en vivo.`
+      : 'Alguien está tocando el timbre en tu puerta. Tocá para abrir la cámara en vivo.';
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Title': title,
+        'Priority': isTest ? 'high' : 'urgent',
+        'Tags': isTest ? 'white_check_mark,bell' : 'bell,rotating_light',
+        'Click': panelUrl
+      },
+      body
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn('No se pudo enviar aviso a ntfy.sh:', err);
+    return false;
+  }
+}
+
+/* ==========================================================================
    DIRECCIÓN COMPLETA (localStorage + PARÁMETROS URL + FORMATEO SIN VACÍOS)
    ========================================================================== */
 const AddressHelper = (() => {
@@ -258,10 +328,11 @@ const AddressHelper = (() => {
     };
   }
 
-  function buildDoorUrl(raw) {
+  function buildDoorUrl(raw, ownerId) {
     const a = normalize(raw);
     const url = new URL('./index.html', window.location.href);
     url.search = '';
+    if (ownerId) url.searchParams.set('id', ownerId);
     if (a.calle) url.searchParams.set('calle', a.calle);
     if (a.num) url.searchParams.set('num', a.num);
     if (a.piso) url.searchParams.set('piso', a.piso);
@@ -509,6 +580,9 @@ function initVisitorPage() {
   const addressBanner = document.getElementById('visitor-address-banner');
   const addressText = document.getElementById('visitor-address-text');
 
+  // Leer el ID único de la casa desde el enlace del código QR (?id=...)
+  const targetOwnerId = OwnerIdHelper.readTargetIdFromUrl();
+
   // Mostrar confirmación de dirección exacta si vino en los parámetros del QR
   const urlAddress = AddressHelper.readFromUrl();
   const formattedAddress = AddressHelper.formatParts(urlAddress);
@@ -524,6 +598,10 @@ function initVisitorPage() {
   let dataConn = null;
   let ownerAudioCall = null;
   let isCalling = false;
+  let isConnectedToOwner = false;
+  let retryTimer = null;
+  let retryCount = 0;
+  const MAX_CONNECT_RETRIES = 20; // ~60 segundos esperando que el dueño abra ntfy
 
   function showError(message) {
     errorBox.textContent = message;
@@ -539,6 +617,12 @@ function initVisitorPage() {
     statusDot.className = 'status-dot';
     if (state) statusDot.classList.add(state);
     statusBadge.textContent = text;
+  }
+
+  if (!targetOwnerId) {
+    btnRing.disabled = true;
+    setStatus('error', 'QR no detectado');
+    showError('Este enlace no contiene un código de puerta válido (?id=...). Escaneá el código QR pegado en la puerta.');
   }
 
   function attachOwnerAudio(stream) {
@@ -565,6 +649,12 @@ function initVisitorPage() {
 
   function resetToIdle(noticeMessage) {
     isCalling = false;
+    isConnectedToOwner = false;
+    retryCount = 0;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
 
     if (mediaCall) {
       try { mediaCall.close(); } catch (_) {}
@@ -634,6 +724,11 @@ function initVisitorPage() {
     if (isCalling) return;
     clearError();
 
+    if (!targetOwnerId) {
+      showError('Este enlace no tiene un código de puerta válido. Escaneá el código QR ubicado en la puerta.');
+      return;
+    }
+
     if (!checkSecureContext()) {
       showError('Esta aplicación necesita HTTPS para activar la cámara y el micrófono en el celular.');
       return;
@@ -676,22 +771,45 @@ function initVisitorPage() {
     showElement(btnCancel);
 
     callingTitle.textContent = 'Llamando al dueño, por favor aguarde...';
-    callingSub.textContent = 'Transmitiendo video y audio hacia la casa.';
+    callingSub.textContent = 'Enviando aviso urgente al celular del dueño...';
     subtitle.textContent = 'Conectado con el portero de la puerta.';
     setStatus('ringing', 'Llamando al dueño...');
 
-    // Conectar por PeerJS al ID fijo del dueño
+    // 1) Enviar notificación urgente en segundo plano a ntfy.sh (para celular bloqueado o app cerrada)
+    sendNtfyDoorbellAlert(targetOwnerId, formattedAddress.fullLine, false);
+
+    // 2) Conectar por PeerJS exclusivamente con el ID único del dueño leído de la URL
     peer = new Peer(undefined, PEER_CONFIG);
 
-    peer.on('open', () => {
-      // 1) Canal de datos para respuestas rápidas y avisos de walkie-talkie
-      dataConn = peer.connect(OWNER_PEER_ID, { reliable: true });
+    function attemptPeerConnection() {
+      if (!isCalling || !peer || peer.destroyed) return;
 
-      dataConn.on('open', () => {
-        dataConn.send({ type: 'ring', timestamp: Date.now() });
+      if (dataConn) {
+        try { dataConn.close(); } catch (_) {}
+        dataConn = null;
+      }
+      if (mediaCall) {
+        try { mediaCall.close(); } catch (_) {}
+        mediaCall = null;
+      }
+
+      // Canal de datos para respuestas rápidas y avisos de walkie-talkie
+      const currentDataConn = peer.connect(targetOwnerId, { reliable: true });
+      dataConn = currentDataConn;
+
+      currentDataConn.on('open', () => {
+        if (dataConn !== currentDataConn) return;
+        isConnectedToOwner = true;
+        retryCount = 0;
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+        callingSub.textContent = 'Transmitiendo video y audio hacia la casa.';
+        currentDataConn.send({ type: 'ring', timestamp: Date.now() });
       });
 
-      dataConn.on('data', (msg) => {
+      currentDataConn.on('data', (msg) => {
         if (!msg || typeof msg !== 'object') return;
 
         switch (msg.type) {
@@ -721,32 +839,37 @@ function initVisitorPage() {
         }
       });
 
-      dataConn.on('close', () => {
-        if (isCalling) {
+      currentDataConn.on('close', () => {
+        if (isCalling && isConnectedToOwner && dataConn === currentDataConn) {
           resetToIdle('La comunicación finalizó.');
         }
       });
 
-      // 2) Llamada multimedia enviando cámara frontal + micrófono del visitante
-      mediaCall = peer.call(OWNER_PEER_ID, localStream);
+      // Llamada multimedia enviando cámara frontal + micrófono del visitante
+      const currentMediaCall = peer.call(targetOwnerId, localStream);
+      mediaCall = currentMediaCall;
 
-      mediaCall.on('stream', (ownerStream) => {
+      currentMediaCall.on('stream', (ownerStream) => {
         // Solo audio del dueño (el dueño nunca envía video)
         attachOwnerAudio(ownerStream);
       });
 
-      mediaCall.on('close', () => {
-        if (isCalling) {
+      currentMediaCall.on('close', () => {
+        if (isCalling && isConnectedToOwner && mediaCall === currentMediaCall) {
           resetToIdle('La llamada ha finalizado.');
         }
       });
 
-      mediaCall.on('error', (err) => {
+      currentMediaCall.on('error', (err) => {
         console.error('Error en MediaCall:', err);
-        if (isCalling) {
+        if (isCalling && isConnectedToOwner && mediaCall === currentMediaCall) {
           resetToIdle('Se perdió la conexión de video. Tocá el timbre nuevamente.');
         }
       });
+    }
+
+    peer.on('open', () => {
+      attemptPeerConnection();
     });
 
     // Respaldo: si el dueño abre una llamada solo-audio al apretar walkie-talkie
@@ -761,7 +884,21 @@ function initVisitorPage() {
     peer.on('error', (err) => {
       console.error('Error de PeerJS (visitante):', err);
       if (err.type === 'peer-unavailable') {
-        resetToIdle('El dueño no está conectado en este momento. Intentá nuevamente en unos segundos.');
+        // Si el dueño tenía el celular bloqueado, le damos tiempo a tocar la notificación de ntfy
+        if (!isCalling || isConnectedToOwner) return;
+        if (retryTimer) return;
+
+        if (retryCount < MAX_CONNECT_RETRIES) {
+          retryCount += 1;
+          callingTitle.textContent = 'Llamando al dueño, por favor aguarde...';
+          callingSub.textContent = 'Aviso urgente enviado al celular del dueño. Esperando que atienda...';
+          retryTimer = window.setTimeout(() => {
+            retryTimer = null;
+            attemptPeerConnection();
+          }, 3000);
+        } else {
+          resetToIdle('El dueño no respondió en este momento. Podés volver a tocar el timbre.');
+        }
       } else if (err.type === 'network' || err.type === 'server-error') {
         resetToIdle('Error de red al conectar con el timbre. Revisá tu señal e intentá de nuevo.');
       } else {
@@ -806,6 +943,13 @@ function initOwnerPage() {
   const btnCopyDoorLink = document.getElementById('btn-copy-door-link');
   const btnOpenQrSetup = document.getElementById('btn-open-qr-setup');
   const btnOpenQrStandby = document.getElementById('btn-open-qr-standby');
+  const btnScanQrSetup = document.getElementById('btn-scan-qr-setup');
+  const btnScanQrStandby = document.getElementById('btn-scan-qr-standby');
+  const btnShareAppSetup = document.getElementById('btn-share-app-setup');
+  const btnShareAppStandby = document.getElementById('btn-share-app-standby');
+  const ntfyChannelCode = document.getElementById('ntfy-channel-code');
+  const btnCopyChannel = document.getElementById('btn-copy-channel');
+  const btnTestNtfy = document.getElementById('btn-test-ntfy');
 
   const qrModal = document.getElementById('qr-poster-modal');
   const btnCloseQrModal = document.getElementById('btn-close-qr-modal');
@@ -823,6 +967,12 @@ function initOwnerPage() {
   const btnPrintPoster = document.getElementById('btn-print-poster');
   const btnCopyQrUrl = document.getElementById('btn-copy-qr-url');
 
+  const scannerModal = document.getElementById('qr-scanner-modal');
+  const btnCloseScannerModal = document.getElementById('btn-close-scanner-modal');
+  const btnCancelScanner = document.getElementById('btn-cancel-scanner');
+  const scannerStatusText = document.getElementById('scanner-status-text');
+  const scannerErrorBox = document.getElementById('scanner-error');
+
   const callScreen = document.getElementById('owner-call-screen');
   const remoteVideo = document.getElementById('owner-remote-video');
   const callLabel = document.getElementById('owner-call-label');
@@ -833,7 +983,12 @@ function initOwnerPage() {
   const sentToast = document.getElementById('owner-sent-toast');
   const quickReplyButtons = document.querySelectorAll('.btn-quick-reply');
 
-  peerIdDisplay.textContent = OWNER_PEER_ID;
+  // ID único permanente guardado en localStorage para esta casa
+  const ownerPeerId = OwnerIdHelper.getOrCreateOwnerId();
+  peerIdDisplay.textContent = ownerPeerId;
+  if (ntfyChannelCode) {
+    ntfyChannelCode.textContent = ownerPeerId;
+  }
 
   let peer = null;
   let ownerAudioStream = null; // SOLO micrófono (nunca cámara)
@@ -1052,7 +1207,7 @@ function initOwnerPage() {
       peer = null;
     }
 
-    peer = new Peer(OWNER_PEER_ID, PEER_CONFIG);
+    peer = new Peer(ownerPeerId, PEER_CONFIG);
 
     peer.on('open', (id) => {
       peerIdDisplay.textContent = id;
@@ -1162,8 +1317,8 @@ function initOwnerPage() {
     });
   }
 
-  // Botón inicial: Activar Sistema y Sonido
-  btnActivate.addEventListener('click', async () => {
+  // Activación del sistema (manual con botón o automática al venir desde ntfy ?autostart=1)
+  async function activateOwnerSystem(fromUserGesture) {
     clearError();
 
     if (typeof Peer === 'undefined') {
@@ -1172,24 +1327,63 @@ function initOwnerPage() {
     }
 
     systemActivated = true;
-    SoundEngine.unlock();
-    SoundEngine.playNotificationPing();
-
-    // Desbloqueo preventivo del elemento <video> en móviles
     remoteVideo.muted = false;
 
-    // Pedimos solo micrófono de forma opcional (video: false siempre)
-    // para que el walkie-talkie sea instantáneo sin pedir cámara jamás.
-    if (checkSecureContext()) {
-      await ensureOwnerMicrophone();
+    if (fromUserGesture) {
+      SoundEngine.unlock();
+      SoundEngine.playNotificationPing();
+      if (checkSecureContext()) {
+        await ensureOwnerMicrophone();
+      }
+      requestWakeLock();
     }
-
-    requestWakeLock();
 
     hideElement(setupView);
     showElement(standbyView);
     connectOwnerPeer();
-  });
+  }
+
+  // Botón inicial: Activar Sistema y Sonido
+  btnActivate.addEventListener('click', () => activateOwnerSystem(true));
+
+  // Si el dueño tocó la notificación urgente de ntfy.sh, conectamos la cámara automáticamente
+  const ownerUrlParams = new URLSearchParams(window.location.search);
+  if (ownerUrlParams.get('autostart') === '1') {
+    activateOwnerSystem(false);
+  }
+
+  // Copiar Código de Canal ntfy (ID de la casa)
+  if (btnCopyChannel) {
+    btnCopyChannel.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(ownerPeerId);
+        const original = btnCopyChannel.textContent;
+        btnCopyChannel.textContent = '¡Copiado!';
+        window.setTimeout(() => {
+          btnCopyChannel.textContent = original;
+        }, 2000);
+      } catch (_) {
+        window.prompt('Copiá tu Código de Canal para pegarlo en la app ntfy:', ownerPeerId);
+      }
+    });
+  }
+
+  // Enviar notificación de prueba a ntfy.sh
+  if (btnTestNtfy) {
+    btnTestNtfy.addEventListener('click', async () => {
+      const original = btnTestNtfy.textContent;
+      btnTestNtfy.disabled = true;
+      btnTestNtfy.textContent = 'Enviando aviso de prueba...';
+      const ok = await sendNtfyDoorbellAlert(ownerPeerId, '', true);
+      btnTestNtfy.textContent = ok
+        ? '¡Notificación enviada! Revisá tu app ntfy'
+        : 'No se pudo enviar (verificá internet)';
+      window.setTimeout(() => {
+        btnTestNtfy.textContent = original;
+        btnTestNtfy.disabled = false;
+      }, 3000);
+    });
+  }
 
   // Botón: Probar sonido del timbre y vibración
   btnTestRing.addEventListener('click', () => {
@@ -1198,9 +1392,9 @@ function initOwnerPage() {
     SoundEngine.vibratePattern([300, 120, 300]);
   });
 
-  // Copiar enlace de index.html con parámetros de dirección
+  // Copiar enlace de index.html con ID único y parámetros de dirección
   async function copyDoorUrlWithFeedback(buttonEl) {
-    const doorUrl = AddressHelper.buildDoorUrl(AddressHelper.loadFromStorage());
+    const doorUrl = AddressHelper.buildDoorUrl(AddressHelper.loadFromStorage(), ownerPeerId);
     try {
       await navigator.clipboard.writeText(doorUrl);
       const original = buttonEl.textContent;
@@ -1229,7 +1423,7 @@ function initOwnerPage() {
   function updateQrPoster() {
     const addr = AddressHelper.saveToStorage(getFormAddress());
     const parts = AddressHelper.formatParts(addr);
-    const doorUrl = AddressHelper.buildDoorUrl(addr);
+    const doorUrl = AddressHelper.buildDoorUrl(addr, ownerPeerId);
 
     addressPreviewLine.textContent = parts.hasAny
       ? `Vista en pantalla del visitante: ${parts.fullLine}`
@@ -1286,7 +1480,7 @@ function initOwnerPage() {
 
   btnDownloadPoster.addEventListener('click', () => {
     const addr = AddressHelper.saveToStorage(getFormAddress());
-    const doorUrl = AddressHelper.buildDoorUrl(addr);
+    const doorUrl = AddressHelper.buildDoorUrl(addr, ownerPeerId);
     downloadPosterPng(addr, doorUrl);
   });
 
@@ -1296,6 +1490,144 @@ function initOwnerPage() {
   });
 
   btnCopyQrUrl.addEventListener('click', () => copyDoorUrlWithFeedback(btnCopyQrUrl));
+
+  // ========================================================================
+  // ESCÁNER QR INTEGRADO PARA TOCAR TIMBRE EN OTRA PUERTA (html5-qrcode)
+  // ========================================================================
+  let html5QrScanner = null;
+  let scannerRunning = false;
+  let scannerHandlingResult = false;
+
+  function showScannerError(message) {
+    scannerErrorBox.textContent = message;
+    showElement(scannerErrorBox);
+  }
+
+  function clearScannerError() {
+    scannerErrorBox.textContent = '';
+    hideElement(scannerErrorBox);
+  }
+
+  async function stopQrScanner() {
+    if (html5QrScanner && scannerRunning) {
+      try {
+        await html5QrScanner.stop();
+      } catch (_) {}
+      scannerRunning = false;
+    }
+    if (html5QrScanner) {
+      try {
+        html5QrScanner.clear();
+      } catch (_) {}
+    }
+  }
+
+  async function closeScannerModal() {
+    await stopQrScanner();
+    scannerHandlingResult = false;
+    hideElement(scannerModal);
+  }
+
+  async function openScannerModal() {
+    clearScannerError();
+    scannerHandlingResult = false;
+    scannerStatusText.textContent = 'Iniciando cámara trasera...';
+    showElement(scannerModal);
+
+    if (!checkSecureContext()) {
+      showScannerError('Se requiere HTTPS para abrir la cámara del escáner.');
+      scannerStatusText.textContent = 'No se pudo iniciar la cámara.';
+      return;
+    }
+
+    if (typeof window.Html5Qrcode === 'undefined') {
+      showScannerError('No se pudo cargar el lector QR (html5-qrcode). Verificá tu conexión a internet.');
+      scannerStatusText.textContent = 'Lector QR no disponible.';
+      return;
+    }
+
+    await stopQrScanner();
+    html5QrScanner = new window.Html5Qrcode('qr-reader');
+
+    const config = {
+      fps: 10,
+      qrbox: { width: 220, height: 220 },
+      aspectRatio: 1.0
+    };
+
+    const onScanSuccess = async (decodedText) => {
+      if (scannerHandlingResult) return;
+
+      let parsedUrl = null;
+      try {
+        parsedUrl = new URL(decodedText.trim());
+      } catch (_) {}
+
+      if (!parsedUrl || (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:')) {
+        scannerHandlingResult = true;
+        showScannerError('El código QR escaneado no es un enlace de portero válido.');
+        window.setTimeout(() => {
+          scannerHandlingResult = false;
+        }, 1800);
+        return;
+      }
+
+      scannerHandlingResult = true;
+      clearScannerError();
+      scannerStatusText.textContent = '¡Código QR detectado! Abriendo timbre...';
+      SoundEngine.vibratePattern([80, 50, 80]);
+      SoundEngine.playNotificationPing();
+
+      await stopQrScanner();
+      window.location.href = parsedUrl.href;
+    };
+
+    try {
+      await html5QrScanner.start({ facingMode: 'environment' }, config, onScanSuccess, () => {});
+      scannerRunning = true;
+      scannerStatusText.textContent = 'Apuntá la cámara al código QR de la puerta.';
+    } catch (envErr) {
+      // Fallback por si el dispositivo solo tiene cámara frontal (ej. notebook)
+      try {
+        const cameras = await window.Html5Qrcode.getCameras();
+        if (cameras && cameras.length > 0) {
+          await html5QrScanner.start(cameras[0].id, config, onScanSuccess, () => {});
+          scannerRunning = true;
+          scannerStatusText.textContent = 'Apuntá la cámara al código QR de la puerta.';
+          return;
+        }
+        throw envErr;
+      } catch (err) {
+        console.error('Error al iniciar escáner QR:', err);
+        scannerStatusText.textContent = 'No se pudo acceder a la cámara.';
+        showScannerError('Permití el acceso a la cámara para poder escanear códigos QR.');
+      }
+    }
+  }
+
+  btnScanQrSetup.addEventListener('click', openScannerModal);
+  btnScanQrStandby.addEventListener('click', openScannerModal);
+  btnCloseScannerModal.addEventListener('click', closeScannerModal);
+  btnCancelScanner.addEventListener('click', closeScannerModal);
+
+  // ========================================================================
+  // BOTÓN "COMPARTIR APP" POR WHATSAPP
+  // ========================================================================
+  function shareAppOnWhatsApp() {
+    const panelUrl = new URL('./panel.html', window.location.href).href;
+    const message =
+      `¡Probá este Portero Visor Inteligente con código QR para tu casa! ` +
+      `Es gratis, funciona desde tu celular y te genera tu propio cartel QR privado. ` +
+      `Abrilo e instalalo acá: ${panelUrl}`;
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+    const popup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    if (!popup) {
+      window.location.href = whatsappUrl;
+    }
+  }
+
+  btnShareAppSetup.addEventListener('click', shareAppOnWhatsApp);
+  btnShareAppStandby.addEventListener('click', shareAppOnWhatsApp);
 
   // Permitir tocar el video para desmutear si el navegador bloqueó el audio inicial
   remoteVideo.addEventListener('click', () => {
