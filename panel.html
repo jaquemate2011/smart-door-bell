@@ -14,13 +14,22 @@
 <body data-page="owner">
   <!-- Pantalla base: Activación y Espera -->
   <main id="owner-main-shell" class="app-shell">
+    <!-- Selector rápido de idioma arriba de todo -->
+    <div class="lang-bar no-print" role="group" aria-label="Idioma / Language">
+      <button class="lang-btn" type="button" data-lang="es">ES</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button class="lang-btn" type="button" data-lang="en">EN</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button class="lang-btn" type="button" data-lang="pt">PT</button>
+    </div>
+
     <header class="app-header">
       <div class="badge-pill">
         <span id="owner-status-dot" class="status-dot"></span>
-        <span id="owner-status-text">Sistema en espera</span>
+        <span id="owner-status-text" data-i18n="owner.statusIdle">Sistema en espera</span>
       </div>
-      <h1 class="app-title">Panel del Dueño</h1>
-      <p class="app-subtitle">
+      <h1 class="app-title" data-i18n="owner.title">Panel del Dueño</h1>
+      <p class="app-subtitle" data-i18n="owner.subtitle">
         Portero visor unidireccional. Vos ves al visitante, pero nunca se comparte tu cámara.
       </p>
     </header>
@@ -33,21 +42,24 @@
             <path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Zm0 15a2 2 0 0 1-2-2h4a2 2 0 0 1-2 2Zm5-3H7v-1l1-1V9.5C8 7.57 9.57 6 11.5 6h1C14.43 6 16 7.57 16 9.5V12l1 1v1Z"/>
           </svg>
         </div>
-        <h2 class="calling-status-title">Habilitá el portero</h2>
-        <p class="app-subtitle" style="margin: 0 auto;">
+        <h2 class="calling-status-title" data-i18n="owner.setupTitle">Habilitá el portero</h2>
+        <p class="app-subtitle" style="margin: 0 auto;" data-i18n="owner.setupDesc">
           Tocá el botón para activar el sonido del timbre, la vibración y recibir llamadas desde la puerta.
         </p>
-        <button id="btn-activate-system" class="btn btn-success btn-xl" type="button">
+        <button id="btn-activate-system" class="btn btn-success btn-xl" type="button" data-i18n="owner.btnActivate">
           Activar Sistema y Sonido
         </button>
-        <button id="btn-open-qr-setup" class="btn btn-secondary" type="button">
+        <button id="btn-open-qr-setup" class="btn btn-secondary" type="button" data-i18n="owner.btnCreateQr">
           Crear / Imprimir Cartel QR
         </button>
         <div class="utility-actions-grid">
-          <button id="btn-scan-qr-setup" class="btn btn-secondary" type="button">
+          <button id="btn-open-history-setup" class="btn btn-secondary" type="button">
+            <span data-i18n="owner.btnHistory">Historial de Visitas</span> (<span class="history-count-badge">0</span>)
+          </button>
+          <button id="btn-scan-qr-setup" class="btn btn-secondary" type="button" data-i18n="owner.btnScanOther">
             Escanear QR de otra puerta
           </button>
-          <button id="btn-share-app-setup" class="btn btn-whatsapp" type="button">
+          <button id="btn-share-app-setup" class="btn btn-whatsapp" type="button" data-i18n="owner.btnShareApp">
             Compartir App
           </button>
         </div>
@@ -62,29 +74,32 @@
             </svg>
           </div>
         </div>
-        <h2 class="calling-status-title">Portero activo</h2>
-        <p id="owner-standby-detail" class="app-subtitle" style="margin: 0 auto;">
+        <h2 class="calling-status-title" data-i18n="owner.standbyTitle">Portero activo</h2>
+        <p id="owner-standby-detail" class="app-subtitle" style="margin: 0 auto;" data-i18n="owner.standbyWaiting">
           Esperando que alguien toque el timbre desde el código QR.
         </p>
         <div class="peer-id-chip">
-          ID único: <strong id="owner-peer-id-display">cargando...</strong>
+          <span data-i18n="owner.uniqueIdLabel">ID único:</span> <strong id="owner-peer-id-display">...</strong>
         </div>
         <div class="standby-actions">
-          <button id="btn-test-ring" class="btn btn-secondary" type="button">
+          <button id="btn-test-ring" class="btn btn-secondary" type="button" data-i18n="owner.btnTestRing">
             Probar timbre
           </button>
-          <button id="btn-copy-door-link" class="btn btn-secondary" type="button">
+          <button id="btn-copy-door-link" class="btn btn-secondary" type="button" data-i18n="owner.btnCopyQrLink">
             Copiar link QR
           </button>
         </div>
-        <button id="btn-open-qr-standby" class="btn btn-primary" type="button">
+        <button id="btn-open-qr-standby" class="btn btn-primary" type="button" data-i18n="owner.btnQrAndAddress">
           Cartel QR y Dirección
         </button>
         <div class="utility-actions-grid">
-          <button id="btn-scan-qr-standby" class="btn btn-secondary" type="button">
+          <button id="btn-open-history-standby" class="btn btn-secondary" type="button">
+            <span data-i18n="owner.btnHistory">Historial de Visitas</span> (<span class="history-count-badge">0</span>)
+          </button>
+          <button id="btn-scan-qr-standby" class="btn btn-secondary" type="button" data-i18n="owner.btnScanOther">
             Escanear QR de otra puerta
           </button>
-          <button id="btn-share-app-standby" class="btn btn-whatsapp" type="button">
+          <button id="btn-share-app-standby" class="btn btn-whatsapp" type="button" data-i18n="owner.btnShareApp">
             Compartir App
           </button>
         </div>
@@ -95,36 +110,71 @@
       <!-- Guía rápida para recibir timbres con pantalla apagada vía ntfy.sh -->
       <section class="ntfy-guide-card" aria-label="Notificaciones con pantalla apagada">
         <div class="ntfy-guide-header">
-          <span class="ntfy-badge">2° PLANO</span>
-          <h3 class="ntfy-guide-title">Recibí el timbre con el celular bloqueado</h3>
+          <span class="ntfy-badge" data-i18n="ntfy.badge">2° PLANO</span>
+          <h3 class="ntfy-guide-title" data-i18n="ntfy.title">Recibí el timbre con el celular bloqueado</h3>
         </div>
 
         <div class="ntfy-channel-box">
           <div class="ntfy-channel-info">
-            <span class="ntfy-channel-label">Código de Canal (ID de tu casa)</span>
+            <span class="ntfy-channel-label" data-i18n="ntfy.channelLabel">Código de Canal (ID de tu casa)</span>
             <strong id="ntfy-channel-code" class="ntfy-channel-code">timbre-...</strong>
           </div>
-          <button id="btn-copy-channel" class="btn-copy-mini" type="button">
+          <button id="btn-copy-channel" class="btn-copy-mini" type="button" data-i18n="ntfy.btnCopy">
             Copiar
           </button>
         </div>
 
         <ol class="ntfy-steps">
-          <li>
+          <li data-i18n-html="ntfy.step1">
             Instalá la app gratuita <strong>ntfy</strong> en tu celular (disponible en Google Play y App Store).
           </li>
-          <li>
+          <li data-i18n-html="ntfy.step2">
             Abrí <strong>ntfy</strong>, tocá <strong>+</strong> (Suscribirse) y pegá este <strong>Código de Canal</strong>. Cuando alguien toque tu puerta te sonará una alerta urgente aunque la app esté cerrada.
           </li>
         </ol>
 
-        <button id="btn-test-ntfy" class="btn btn-secondary btn-sm" type="button">
+        <button id="btn-test-ntfy" class="btn btn-secondary btn-sm" type="button" data-i18n="ntfy.btnTest">
           Enviar notificación de prueba a ntfy
         </button>
       </section>
+
+      <!-- Sección Plan del Servicio (Activación por código en localStorage) -->
+      <section class="plan-card" aria-label="Plan del Servicio">
+        <div class="plan-card-header">
+          <div>
+            <span class="plan-kicker" data-i18n="plans.kicker">PLAN DEL SERVICIO</span>
+            <h3 id="plan-current-name" class="plan-current-name">Plan Básico</h3>
+          </div>
+          <span id="plan-status-pill" class="plan-status-pill plan-basic">BÁSICO</span>
+        </div>
+
+        <p id="plan-current-desc" class="plan-current-desc">
+          Video en vivo, walkie-talkie y respuestas rápidas. Activá un código Premium para guardar fotos o videos automáticos de cada visita.
+        </p>
+
+        <div class="plan-features-row">
+          <span id="feat-photo-badge" class="feature-chip">Foto automática (2s)</span>
+          <span id="feat-video-badge" class="feature-chip">Video automático (8s)</span>
+        </div>
+
+        <form id="plan-activation-form" class="plan-code-form" autocomplete="off">
+          <input
+            id="plan-code-input"
+            type="text"
+            placeholder="Código (ej: FOTO2026, VIDEO2026, FULL2026)"
+            data-i18n-placeholder="plans.inputPlaceholder"
+            maxlength="24"
+          >
+          <button id="btn-activate-plan" class="btn-activate-code" type="submit" data-i18n="plans.btnActivate">
+            Activar
+          </button>
+        </form>
+
+        <p id="plan-feedback" class="plan-feedback hidden" role="status" aria-live="polite"></p>
+      </section>
     </section>
 
-    <footer class="info-footer">
+    <footer class="info-footer" data-i18n="owner.footer">
       Mantené esta app abierta para recibir alertas al instante. Podés instalarla desde el menú del navegador ("Agregar a pantalla de inicio").
     </footer>
   </main>
@@ -133,8 +183,8 @@
   <section id="qr-poster-modal" class="qr-modal hidden" aria-label="Generador de cartel QR">
     <div class="qr-modal-inner">
       <div class="qr-modal-header no-print">
-        <h2 class="qr-modal-title">Cartel QR para la puerta</h2>
-        <button id="btn-close-qr-modal" class="btn-icon-close" type="button" aria-label="Cerrar">
+        <h2 class="qr-modal-title" data-i18n="poster.modalTitle">Cartel QR para la puerta</h2>
+        <button id="btn-close-qr-modal" class="btn-icon-close" type="button" aria-label="Close">
           ✕
         </button>
       </div>
@@ -143,29 +193,29 @@
       <form id="address-form" class="address-form no-print" autocomplete="off">
         <div class="form-row-2">
           <label class="form-field form-field-wide">
-            <span>Calle</span>
-            <input id="addr-calle" type="text" placeholder="Ej: Calle 30" maxlength="60">
+            <span data-i18n="poster.labelStreet">Calle</span>
+            <input id="addr-calle" type="text" placeholder="Ej: Calle 30" data-i18n-placeholder="poster.phStreet" maxlength="60">
           </label>
           <label class="form-field form-field-narrow">
-            <span>Número</span>
-            <input id="addr-num" type="text" inputmode="text" placeholder="Ej: 1234" maxlength="16">
+            <span data-i18n="poster.labelNumber">Número</span>
+            <input id="addr-num" type="text" inputmode="text" placeholder="Ej: 1234" data-i18n-placeholder="poster.phNumber" maxlength="16">
           </label>
         </div>
 
         <div class="form-row-2">
           <label class="form-field">
-            <span>Piso (opcional)</span>
-            <input id="addr-piso" type="text" placeholder="Ej: 2" maxlength="12">
+            <span data-i18n="poster.labelFloor">Piso (opcional)</span>
+            <input id="addr-piso" type="text" placeholder="Ej: 2" data-i18n-placeholder="poster.phFloor" maxlength="12">
           </label>
           <label class="form-field">
-            <span>Depto (opcional)</span>
-            <input id="addr-depto" type="text" placeholder="Ej: B" maxlength="12">
+            <span data-i18n="poster.labelApt">Depto (opcional)</span>
+            <input id="addr-depto" type="text" placeholder="Ej: B" data-i18n-placeholder="poster.phApt" maxlength="12">
           </label>
         </div>
 
         <label class="form-field">
-          <span>Localidad</span>
-          <input id="addr-loc" type="text" placeholder="Ej: Verónica" maxlength="50">
+          <span data-i18n="poster.labelCity">Localidad</span>
+          <input id="addr-loc" type="text" placeholder="Ej: Verónica" data-i18n-placeholder="poster.phCity" maxlength="50">
         </label>
 
         <p id="address-preview-line" class="address-preview-line"></p>
@@ -177,7 +227,7 @@
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.71V3.5a2 2 0 1 0-4 0v.79A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
           </svg>
-          <span>PORTERO INTELIGENTE</span>
+          <span data-i18n="poster.topBand">PORTERO INTELIGENTE</span>
         </div>
 
         <div id="poster-address-block" class="poster-address-block">
@@ -187,28 +237,28 @@
         </div>
 
         <div class="poster-qr-frame">
-          <canvas id="poster-qr-canvas" width="260" height="260" aria-label="Código QR del timbre"></canvas>
+          <canvas id="poster-qr-canvas" width="260" height="260" aria-label="QR Code"></canvas>
         </div>
 
         <div class="poster-instructions">
-          <p class="poster-cta">ESCANEÁ EL CÓDIGO QR PARA TOCAR TIMBRE</p>
+          <p class="poster-cta" data-i18n="poster.cta">ESCANEÁ EL CÓDIGO QR PARA TOCAR TIMBRE</p>
           <ol class="poster-steps">
-            <li>Apuntá la cámara de tu celular al código QR.</li>
-            <li>Abrí el enlace y tocá <strong>«TOCAR TIMBRE»</strong>.</li>
-            <li>Aceptá cámara y micrófono para avisar que llegaste.</li>
+            <li data-i18n="poster.step1">Apuntá la cámara de tu celular al código QR.</li>
+            <li data-i18n-html="poster.step2Html">Abrí el enlace y tocá <strong>«TOCAR TIMBRE»</strong>.</li>
+            <li data-i18n="poster.step3">Aceptá cámara y micrófono para avisar que llegaste.</li>
           </ol>
         </div>
       </article>
 
       <!-- Acciones de descarga, impresión y copiado -->
       <div class="qr-modal-actions no-print">
-        <button id="btn-download-poster" class="btn btn-success" type="button">
+        <button id="btn-download-poster" class="btn btn-success" type="button" data-i18n="poster.btnDownload">
           Descargar Cartel
         </button>
-        <button id="btn-print-poster" class="btn btn-primary" type="button">
+        <button id="btn-print-poster" class="btn btn-primary" type="button" data-i18n="poster.btnPrint">
           Imprimir
         </button>
-        <button id="btn-copy-qr-url" class="btn btn-secondary" type="button">
+        <button id="btn-copy-qr-url" class="btn btn-secondary" type="button" data-i18n="poster.btnCopyUrl">
           Copiar enlace del QR
         </button>
       </div>
@@ -219,42 +269,69 @@
   <section id="qr-scanner-modal" class="qr-modal no-print hidden" aria-label="Escanear código QR de otra puerta">
     <div class="qr-modal-inner">
       <div class="qr-modal-header">
-        <h2 class="qr-modal-title">Escanear QR de otra puerta</h2>
-        <button id="btn-close-scanner-modal" class="btn-icon-close" type="button" aria-label="Cerrar escáner">
+        <h2 class="qr-modal-title" data-i18n="scanner.title">Escanear QR de otra puerta</h2>
+        <button id="btn-close-scanner-modal" class="btn-icon-close" type="button" aria-label="Close">
           ✕
         </button>
       </div>
 
       <div class="scanner-card">
-        <p id="scanner-status-text" class="scanner-status-text">
+        <p id="scanner-status-text" class="scanner-status-text" data-i18n="scanner.pointCamera">
           Apuntá la cámara trasera al código QR de la puerta.
         </p>
         <div id="qr-reader" class="qr-reader-box"></div>
         <div id="scanner-error" class="error-banner hidden" role="alert"></div>
       </div>
 
-      <button id="btn-cancel-scanner" class="btn btn-secondary" type="button">
+      <button id="btn-cancel-scanner" class="btn btn-secondary" type="button" data-i18n="scanner.btnCancel">
         Cancelar
       </button>
     </div>
   </section>
 
+  <!-- Modal Historial de Visitas (IndexedDB: Fotos y Videos) -->
+  <section id="history-modal" class="qr-modal no-print hidden" aria-label="Historial de Visitas">
+    <div class="qr-modal-inner">
+      <div class="qr-modal-header">
+        <h2 class="qr-modal-title" data-i18n="history.title">Historial de Visitas</h2>
+        <button id="btn-close-history-modal" class="btn-icon-close" type="button" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <div id="history-plan-notice" class="history-plan-notice"></div>
+
+      <div id="history-list" class="history-list"></div>
+
+      <div id="history-empty-state" class="card-glass hidden">
+        <p class="app-subtitle" style="margin: 0 auto;" data-i18n="history.empty">
+          Todavía no hay visitas registradas. Con Plan Foto, Video o Full se guardarán aquí automáticamente cada vez que toquen tu timbre.
+        </p>
+      </div>
+
+      <button id="btn-clear-history" class="btn btn-danger btn-sm hidden" type="button" data-i18n="history.btnClearAll">
+        Vaciar todo el historial
+      </button>
+    </div>
+  </section>
+
   <!-- Pantalla completa de llamada entrante / activa -->
-  <section id="owner-call-screen" class="call-fullscreen hidden" aria-label="Video en vivo del visitante">
+  <section id="owner-call-screen" class="call-fullscreen hidden" aria-label="Live visitor video">
     <video id="owner-remote-video" class="remote-video-full" autoplay playsinline></video>
 
     <div class="video-overlay-top">
       <div class="top-bar-row">
         <div class="live-badge">
           <span class="live-dot"></span>
-          <span id="owner-call-label">Visitante en la puerta</span>
+          <span id="owner-call-label" data-i18n="call.visitorAtDoor">Visitante en la puerta</span>
+          <span id="owner-rec-badge" class="rec-badge hidden">REC</span>
         </div>
-        <button id="btn-owner-hangup" class="btn btn-danger btn-hangup-top" type="button">
+        <button id="btn-owner-hangup" class="btn btn-danger btn-hangup-top" type="button" data-i18n="call.btnHangup">
           Cortar
         </button>
       </div>
 
-      <button id="btn-silence-alarm" class="btn btn-silence-alarm hidden" type="button">
+      <button id="btn-silence-alarm" class="btn btn-silence-alarm hidden" type="button" data-i18n="call.btnSilence">
         Silenciar timbre
       </button>
     </div>
@@ -264,29 +341,29 @@
 
       <!-- Botones de respuesta rápida -->
       <div class="quick-replies-grid">
-        <button class="btn-quick-reply" type="button" data-reply="¡Ya salgo!">
+        <button class="btn-quick-reply" type="button" data-reply-key="call.quick1" data-reply="¡Ya salgo!">
           ¡Ya salgo!
         </button>
-        <button class="btn-quick-reply" type="button" data-reply="Un momento por favor">
+        <button class="btn-quick-reply" type="button" data-reply-key="call.quick2" data-reply="Un momento por favor">
           Un momento por favor
         </button>
-        <button class="btn-quick-reply" type="button" data-reply="Dejalo en la puerta">
+        <button class="btn-quick-reply" type="button" data-reply-key="call.quick3" data-reply="Dejalo en la puerta">
           Dejalo en la puerta
         </button>
-        <button class="btn-quick-reply" type="button" data-reply="Ya te abro">
+        <button class="btn-quick-reply" type="button" data-reply-key="call.quick4" data-reply="Ya te abro">
           Ya te abro
         </button>
       </div>
 
       <!-- Botón Walkie-Talkie (solo audio, sin cámara) -->
-      <button id="btn-ptt" class="btn-ptt" type="button" aria-label="Mantener presionado para hablar">
+      <button id="btn-ptt" class="btn-ptt" type="button">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 1 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-3.1A5 5 0 0 0 17 11Z"/>
         </svg>
-        <span id="btn-ptt-label">Mantener presionado para hablar</span>
+        <span id="btn-ptt-label" data-i18n="call.pttHold">Mantener presionado para hablar</span>
       </button>
 
-      <p class="privacy-note">
+      <p class="privacy-note" data-i18n="call.privacyNote">
         Tu cámara nunca se activa — el visitante no puede verte.
       </p>
     </div>
