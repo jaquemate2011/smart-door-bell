@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Portero Visor — Tocar Timbre</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-page="visitor">
+  <main class="app-shell">
+    <!-- Confirmación de dirección exacta tomada de los parámetros del QR -->
+    <div id="visitor-address-banner" class="visitor-address-banner hidden" aria-label="Dirección del timbre">
+      <div class="visitor-address-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/>
+        </svg>
+      </div>
+      <div class="visitor-address-content">
+        <span class="visitor-address-kicker">Estás tocando timbre en</span>
+        <strong id="visitor-address-text" class="visitor-address-text"></strong>
+      </div>
+    </div>
+
+    <header class="app-header">
+      <div class="badge-pill">
+        <span id="visitor-status-dot" class="status-dot"></span>
+        <span id="visitor-status-badge">Puerta principal</span>
+      </div>
+      <h1 class="app-title">Portero Inteligente</h1>
+      <p id="visitor-subtitle" class="app-subtitle">
+        Tocá el botón para avisar que estás en la puerta.
+      </p>
+    </header>
+
+    <section class="center-stage">
+      <!-- Estado 1: Botón circular gigante -->
+      <div id="visitor-idle-view" class="bell-wrapper">
+        <span class="bell-pulse" aria-hidden="true"></span>
+        <span class="bell-pulse delay" aria-hidden="true"></span>
+        <button id="btn-ring-bell" class="btn-doorbell-giant" type="button" aria-label="Tocar timbre">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.71V3.5a2 2 0 1 0-4 0v.79A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
+          </svg>
+          <span>TOCAR TIMBRE</span>
+        </button>
+      </div>
+
+      <!-- Estado 2: Llamando / Conectado -->
+      <div id="visitor-calling-view" class="visitor-active-card hidden">
+        <div class="self-preview-box">
+          <video id="visitor-local-video" autoplay playsinline muted></video>
+          <span class="self-preview-tag">Tu cámara</span>
+        </div>
+
+        <h2 id="visitor-calling-title" class="calling-status-title">
+          Llamando al dueño, por favor aguarde...
+        </h2>
+        <p id="visitor-calling-sub" class="calling-status-sub">
+          Mantené esta pantalla abierta.
+        </p>
+
+        <!-- Indicador cuando el dueño presiona Walkie-Talkie -->
+        <div id="owner-speaking-banner" class="owner-speaking-banner hidden" role="status" aria-live="polite">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>El dueño está hablando...</span>
+        </div>
+
+        <!-- Respuesta rápida gigante enviada por el dueño -->
+        <div id="visitor-reply-card" class="visitor-reply-card hidden" role="alert" aria-live="assertive">
+          <span class="visitor-reply-label">Mensaje del dueño</span>
+          <p id="visitor-reply-text" class="visitor-reply-text"></p>
+        </div>
+      </div>
+
+      <!-- Mensajes de error o estado sin conexión -->
+      <div id="visitor-error" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <footer class="app-footer">
+      <button id="btn-visitor-cancel" class="btn btn-danger hidden" type="button">
+        Cancelar llamada
+      </button>
+      <p id="visitor-privacy-footer" class="info-footer">
+        Al tocar el timbre se solicitará acceso a tu cámara frontal y micrófono para que el dueño pueda verte y escucharte.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Audio oculto para reproducir la voz del dueño cuando usa el walkie-talkie -->
+  <audio id="visitor-remote-audio" autoplay playsinline></audio>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
