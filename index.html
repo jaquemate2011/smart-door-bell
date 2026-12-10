@@ -47,16 +47,26 @@
     </header>
 
     <section class="center-stage">
-      <!-- Estado 1: Botón circular gigante -->
-      <div id="visitor-idle-view" class="bell-wrapper">
-        <span class="bell-pulse" aria-hidden="true"></span>
-        <span class="bell-pulse delay" aria-hidden="true"></span>
-        <button id="btn-ring-bell" class="btn-doorbell-giant" type="button">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.71V3.5a2 2 0 1 0-4 0v.79A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
-          </svg>
-          <span data-i18n="visitor.ringButton">TOCAR TIMBRE</span>
-        </button>
+      <!-- Estado 1: Botón principal Visita + Grilla de Paquetería -->
+      <div id="visitor-idle-view" class="visitor-idle-stack">
+        <div class="bell-wrapper">
+          <span class="bell-pulse" aria-hidden="true"></span>
+          <span class="bell-pulse delay" aria-hidden="true"></span>
+          <button id="btn-ring-bell" class="btn-doorbell-giant" type="button">
+            <span class="doorbell-role-pill" data-i18n="visitor.visitRole">VISITA</span>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5-6.71V3.5a2 2 0 1 0-4 0v.79A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/>
+            </svg>
+            <span data-i18n="visitor.ringButton">TOCAR TIMBRE</span>
+          </button>
+        </div>
+
+        <div class="courier-section">
+          <p class="courier-section-title" data-i18n="delivery.visitorSectionTitle">
+            📦 ¿Traés un paquete? Tocá tu empresa:
+          </p>
+          <div id="visitor-courier-grid" class="courier-grid" role="group"></div>
+        </div>
       </div>
 
       <!-- Estado 2: Llamando / Conectado -->
@@ -77,6 +87,23 @@
         <div id="owner-speaking-banner" class="owner-speaking-banner hidden" role="status" aria-live="polite">
           <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
           <span data-i18n="visitor.ownerSpeaking">El dueño está hablando...</span>
+        </div>
+
+        <!-- Cartel verde destacado: Entrega Programada confirmada por el dueño -->
+        <div id="visitor-delivery-card" class="visitor-delivery-card hidden" role="alert" aria-live="assertive">
+          <div class="visitor-delivery-header">
+            <span class="visitor-delivery-check" aria-hidden="true">✅</span>
+            <strong data-i18n="delivery.confirmedTitle">Entrega confirmada para este domicilio</strong>
+          </div>
+          <p id="visitor-delivery-courier-tag" class="visitor-delivery-courier hidden"></p>
+          <div id="visitor-delivery-code-box" class="visitor-delivery-code-box hidden">
+            <span class="visitor-delivery-field-label" data-i18n="delivery.codeDisplayLabel">Código / Clave de entrega</span>
+            <strong id="visitor-delivery-code" class="visitor-delivery-code"></strong>
+          </div>
+          <div id="visitor-delivery-instruction-box" class="visitor-delivery-instruction-box hidden">
+            <span class="visitor-delivery-field-label" data-i18n="delivery.instructionDisplayLabel">Instrucción del dueño</span>
+            <p id="visitor-delivery-instruction" class="visitor-delivery-instruction"></p>
+          </div>
         </div>
 
         <!-- Respuesta rápida gigante enviada por el dueño -->

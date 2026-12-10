@@ -172,6 +172,63 @@
 
         <p id="plan-feedback" class="plan-feedback hidden" role="status" aria-live="polite"></p>
       </section>
+
+      <!-- Sección Entrega Programada / Paquetería (Exclusivo Plan Premium) -->
+      <section id="delivery-card" class="delivery-card" aria-label="Entrega Programada">
+        <div class="delivery-card-header">
+          <div>
+            <span class="delivery-premium-badge" data-i18n="delivery.premiumBadge">EXCLUSIVO PREMIUM</span>
+            <h3 class="delivery-card-title" data-i18n="delivery.panelTitle">📦 Entrega Programada (Paquetería)</h3>
+          </div>
+          <span id="delivery-active-pill" class="delivery-status-pill hidden" data-i18n="delivery.activePill">ACTIVA</span>
+        </div>
+
+        <p id="delivery-locked-msg" class="delivery-locked-msg hidden" data-i18n="delivery.lockedMsg">
+          Activá un código Premium (Plan Foto, Video o Full) para configurar entregas programadas y mostrar tu clave automáticamente al repartidor.
+        </p>
+
+        <div id="delivery-controls" class="delivery-controls">
+          <label class="switch-row" for="delivery-enabled-toggle">
+            <span class="switch-label" data-i18n="delivery.toggleLabel">Estoy esperando un paquete</span>
+            <span class="switch-control">
+              <input id="delivery-enabled-toggle" type="checkbox">
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="form-field">
+            <span data-i18n="delivery.courierLabel">Empresa de paquetería</span>
+            <select id="delivery-courier-select" class="form-select"></select>
+          </label>
+
+          <label class="form-field">
+            <span data-i18n="delivery.codeLabel">Clave de entrega / PIN o N° de envío</span>
+            <input
+              id="delivery-code-input"
+              type="text"
+              placeholder="Ej: 4829"
+              data-i18n-placeholder="delivery.codePh"
+              maxlength="40"
+            >
+          </label>
+
+          <label class="form-field">
+            <span data-i18n="delivery.instructionLabel">Instrucción para el repartidor</span>
+            <textarea
+              id="delivery-instruction-input"
+              class="form-textarea"
+              rows="2"
+              placeholder="Ej: Dejalo en el portón, ¡gracias!"
+              data-i18n-placeholder="delivery.instructionPh"
+              maxlength="180"
+            ></textarea>
+          </label>
+
+          <button id="btn-clear-delivery" class="btn btn-secondary btn-sm" type="button" data-i18n="delivery.btnClear">
+            Borrar datos de entrega
+          </button>
+        </div>
+      </section>
     </section>
 
     <footer class="info-footer" data-i18n="owner.footer">

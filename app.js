@@ -6,6 +6,7 @@
 const OWNER_ID_STORAGE_KEY = 'portero_qr_owner_id_v1';
 const PLAN_STORAGE_KEY = 'portero_qr_plan_v1';
 const LANG_STORAGE_KEY = 'portero_qr_lang_v1';
+const DELIVERY_STORAGE_KEY = 'portero_qr_delivery_v1';
 
 // Servidores STUN públicos para atravesar NAT entre Wi-Fi y datos móviles (4G/5G)
 const PEER_CONFIG = {
@@ -56,6 +57,7 @@ const I18n = (() => {
       'visitor.title': 'Portero Inteligente',
       'visitor.subtitleIdle': 'Tocá el botón para avisar que estás en la puerta.',
       'visitor.subtitleConnected': 'Conectado con el portero de la puerta.',
+      'visitor.visitRole': 'VISITA',
       'visitor.ringButton': 'TOCAR TIMBRE',
       'visitor.yourCamera': 'Tu cámara',
       'visitor.callingTitle': 'Llamando al dueño, por favor aguarde...',
@@ -131,6 +133,9 @@ const I18n = (() => {
       'ntfy.alertTitle': '¡Timbre en tu puerta!',
       'ntfy.alertBodyAddr': 'Alguien está tocando el timbre en {{addr}}. Tocá para abrir la cámara en vivo.',
       'ntfy.alertBodyGeneric': 'Alguien está tocando el timbre en tu puerta. Tocá para abrir la cámara en vivo.',
+      'ntfy.courierAlertTitle': '¡Llegó tu envío de {{courier}}!',
+      'ntfy.courierAlertBodyAddr': 'Repartidor de {{courier}} en {{addr}}. Tocá para abrir la cámara en vivo.',
+      'ntfy.courierAlertBodyGeneric': 'Repartidor de {{courier}} en tu puerta. Tocá para abrir la cámara en vivo.',
       'ntfy.testTitle': 'Prueba de Portero Visor',
       'ntfy.testBody': '¡Configuración lista! Recibirás avisos urgentes aquí aunque la app esté cerrada o el celular bloqueado.',
 
@@ -230,7 +235,27 @@ const I18n = (() => {
       'call.toastSent': 'Enviado: "{{text}}"',
       'call.toastWaitData': 'Esperando conexión de datos del visitante...',
       'call.toastPhotoSaved': 'Foto de visita guardada automáticamente',
-      'call.toastVideoSaved': 'Clip de video (8s) guardado en Historial'
+      'call.toastVideoSaved': 'Clip de video (8s) guardado en Historial',
+      'call.courierAtDoor': '📦 Envío: {{courier}}',
+
+      'delivery.visitorSectionTitle': '📦 ¿Traés un paquete? Tocá tu empresa:',
+      'delivery.confirmedTitle': 'Entrega confirmada para este domicilio',
+      'delivery.codeDisplayLabel': 'Código / Clave de entrega',
+      'delivery.instructionDisplayLabel': 'Instrucción del dueño',
+      'delivery.expectedCourierTag': 'Envío esperado: {{courier}}',
+      'delivery.callingCourierSub': 'Avisando al dueño que llegó tu envío de {{courier}}...',
+      'delivery.premiumBadge': 'EXCLUSIVO PREMIUM',
+      'delivery.panelTitle': '📦 Entrega Programada (Paquetería)',
+      'delivery.activePill': 'ACTIVA',
+      'delivery.lockedMsg': 'Activá un código Premium (Plan Foto, Video o Full) para configurar entregas programadas y mostrar tu clave automáticamente al repartidor.',
+      'delivery.toggleLabel': 'Estoy esperando un paquete',
+      'delivery.courierLabel': 'Empresa de paquetería',
+      'delivery.codeLabel': 'Clave de entrega / PIN o N° de envío',
+      'delivery.codePh': 'Ej: 4829',
+      'delivery.instructionLabel': 'Instrucción para el repartidor',
+      'delivery.instructionPh': 'Ej: Dejalo en el portón, ¡gracias!',
+      'delivery.btnClear': 'Borrar datos de entrega',
+      'delivery.clearedFeedback': 'Datos de entrega borrados'
     },
 
     en: {
@@ -251,6 +276,7 @@ const I18n = (() => {
       'visitor.title': 'Smart Doorbell',
       'visitor.subtitleIdle': 'Tap the button to let the owner know you are at the door.',
       'visitor.subtitleConnected': 'Connected to the front doorbell.',
+      'visitor.visitRole': 'VISITOR',
       'visitor.ringButton': 'RING DOORBELL',
       'visitor.yourCamera': 'Your camera',
       'visitor.callingTitle': 'Calling the owner, please wait...',
@@ -326,6 +352,9 @@ const I18n = (() => {
       'ntfy.alertTitle': 'Doorbell at your door!',
       'ntfy.alertBodyAddr': 'Someone is ringing the doorbell at {{addr}}. Tap to open live camera.',
       'ntfy.alertBodyGeneric': 'Someone is ringing your front doorbell. Tap to open live camera.',
+      'ntfy.courierAlertTitle': 'Your {{courier}} delivery arrived!',
+      'ntfy.courierAlertBodyAddr': '{{courier}} driver is at {{addr}}. Tap to open live camera.',
+      'ntfy.courierAlertBodyGeneric': '{{courier}} driver is at your door. Tap to open live camera.',
       'ntfy.testTitle': 'Smart Doorbell Test',
       'ntfy.testBody': 'All set! You will receive urgent alerts here even when the app is closed or screen is locked.',
 
@@ -425,7 +454,27 @@ const I18n = (() => {
       'call.toastSent': 'Sent: "{{text}}"',
       'call.toastWaitData': 'Waiting for visitor data connection...',
       'call.toastPhotoSaved': 'Visitor photo saved automatically',
-      'call.toastVideoSaved': 'Video clip (8s) saved to History'
+      'call.toastVideoSaved': 'Video clip (8s) saved to History',
+      'call.courierAtDoor': '📦 Delivery: {{courier}}',
+
+      'delivery.visitorSectionTitle': '📦 Delivering a package? Tap your courier:',
+      'delivery.confirmedTitle': 'Delivery confirmed for this address',
+      'delivery.codeDisplayLabel': 'Delivery Code / PIN',
+      'delivery.instructionDisplayLabel': 'Owner instructions',
+      'delivery.expectedCourierTag': 'Expected delivery: {{courier}}',
+      'delivery.callingCourierSub': 'Alerting owner that your {{courier}} delivery arrived...',
+      'delivery.premiumBadge': 'PREMIUM ONLY',
+      'delivery.panelTitle': '📦 Scheduled Delivery (Packages)',
+      'delivery.activePill': 'ACTIVE',
+      'delivery.lockedMsg': 'Activate a Premium code (Photo, Video, or Full Plan) to set up scheduled deliveries and automatically display your delivery code to drivers.',
+      'delivery.toggleLabel': 'I am expecting a package',
+      'delivery.courierLabel': 'Courier / Carrier',
+      'delivery.codeLabel': 'Delivery Code / PIN or Tracking #',
+      'delivery.codePh': 'e.g. 4829',
+      'delivery.instructionLabel': 'Instructions for the driver',
+      'delivery.instructionPh': 'e.g. Leave it by the gate, thanks!',
+      'delivery.btnClear': 'Clear delivery details',
+      'delivery.clearedFeedback': 'Delivery details cleared'
     },
 
     pt: {
@@ -446,6 +495,7 @@ const I18n = (() => {
       'visitor.title': 'Porteiro Inteligente',
       'visitor.subtitleIdle': 'Toque no botão para avisar que você está na porta.',
       'visitor.subtitleConnected': 'Conectado ao porteiro da porta.',
+      'visitor.visitRole': 'VISITA',
       'visitor.ringButton': 'TOCAR CAMPAINHA',
       'visitor.yourCamera': 'Sua câmera',
       'visitor.callingTitle': 'Chamando o morador, por favor aguarde...',
@@ -521,6 +571,9 @@ const I18n = (() => {
       'ntfy.alertTitle': 'Campainha na sua porta!',
       'ntfy.alertBodyAddr': 'Alguém está tocando a campainha em {{addr}}. Toque para abrir a câmera ao vivo.',
       'ntfy.alertBodyGeneric': 'Alguém está tocando a campainha na sua porta. Toque para abrir a câmera ao vivo.',
+      'ntfy.courierAlertTitle': 'Chegou sua entrega: {{courier}}!',
+      'ntfy.courierAlertBodyAddr': 'Entregador ({{courier}}) em {{addr}}. Toque para abrir a câmera ao vivo.',
+      'ntfy.courierAlertBodyGeneric': 'Entregador ({{courier}}) na sua porta. Toque para abrir a câmera ao vivo.',
       'ntfy.testTitle': 'Teste do Porteiro Inteligente',
       'ntfy.testBody': 'Tudo pronto! Você receberá alertas urgentes aqui mesmo com o app fechado ou a tela bloqueada.',
 
@@ -620,7 +673,27 @@ const I18n = (() => {
       'call.toastSent': 'Enviado: "{{text}}"',
       'call.toastWaitData': 'Aguardando conexão de dados do visitante...',
       'call.toastPhotoSaved': 'Foto da visita salva automaticamente',
-      'call.toastVideoSaved': 'Vídeo (8s) salvo no Histórico'
+      'call.toastVideoSaved': 'Vídeo (8s) salvo no Histórico',
+      'call.courierAtDoor': '📦 Entrega: {{courier}}',
+
+      'delivery.visitorSectionTitle': '📦 Trazendo uma entrega? Toque na transportadora:',
+      'delivery.confirmedTitle': 'Entrega confirmada para este endereço',
+      'delivery.codeDisplayLabel': 'Código / Senha de entrega',
+      'delivery.instructionDisplayLabel': 'Instrução do morador',
+      'delivery.expectedCourierTag': 'Entrega aguardada: {{courier}}',
+      'delivery.callingCourierSub': 'Avisando ao morador que chegou a entrega ({{courier}})...',
+      'delivery.premiumBadge': 'EXCLUSIVO PREMIUM',
+      'delivery.panelTitle': '📦 Entrega Programada (Encomendas)',
+      'delivery.activePill': 'ATIVA',
+      'delivery.lockedMsg': 'Ative um código Premium (Plano Foto, Vídeo ou Full) para configurar entregas programadas e exibir o código automaticamente ao entregador.',
+      'delivery.toggleLabel': 'Estou esperando uma encomenda',
+      'delivery.courierLabel': 'Transportadora',
+      'delivery.codeLabel': 'Código de entrega / PIN ou Nº de rastreio',
+      'delivery.codePh': 'Ex: 4829',
+      'delivery.instructionLabel': 'Instrução para o entregador',
+      'delivery.instructionPh': 'Ex: Pode deixar no portão, obrigado!',
+      'delivery.btnClear': 'Limpar dados de entrega',
+      'delivery.clearedFeedback': 'Dados de entrega apagados'
     }
   };
 
@@ -920,17 +993,35 @@ const OwnerIdHelper = (() => {
 /* ==========================================================================
    NOTIFICACIONES URGENTES EN SEGUNDO PLANO (ntfy.sh)
    ========================================================================== */
-async function sendNtfyDoorbellAlert(topicId, addressLine, isTest) {
+async function sendNtfyDoorbellAlert(topicId, addressLine, isTest, courierName) {
   if (!topicId) return false;
   const panelUrl = new URL('./panel.html?autostart=1', window.location.href).href;
   const endpoint = `https://ntfy.sh/${encodeURIComponent(topicId)}`;
 
-  const title = isTest ? I18n.t('ntfy.testTitle') : I18n.t('ntfy.alertTitle');
-  const body = isTest
-    ? I18n.t('ntfy.testBody')
-    : addressLine
+  const cleanCourier = String(courierName || '').trim();
+  const safeCourierHeader = cleanCourier.replace(/[^\x20-\xFF]/g, '');
+
+  let title;
+  let body;
+  let tags;
+
+  if (isTest) {
+    title = I18n.t('ntfy.testTitle');
+    body = I18n.t('ntfy.testBody');
+    tags = 'white_check_mark,bell';
+  } else if (cleanCourier) {
+    title = I18n.t('ntfy.courierAlertTitle', { courier: safeCourierHeader || cleanCourier });
+    body = addressLine
+      ? I18n.t('ntfy.courierAlertBodyAddr', { courier: cleanCourier, addr: addressLine })
+      : I18n.t('ntfy.courierAlertBodyGeneric', { courier: cleanCourier });
+    tags = 'package,bell';
+  } else {
+    title = I18n.t('ntfy.alertTitle');
+    body = addressLine
       ? I18n.t('ntfy.alertBodyAddr', { addr: addressLine })
       : I18n.t('ntfy.alertBodyGeneric');
+    tags = 'bell,rotating_light';
+  }
 
   try {
     const res = await fetch(endpoint, {
@@ -938,7 +1029,7 @@ async function sendNtfyDoorbellAlert(topicId, addressLine, isTest) {
       headers: {
         'Title': title,
         'Priority': isTest ? 'high' : 'urgent',
-        'Tags': isTest ? 'white_check_mark,bell' : 'bell,rotating_light',
+        'Tags': tags,
         'Click': panelUrl
       },
       body
@@ -1051,6 +1142,99 @@ const PlanHelper = (() => {
   return {
     getCurrentPlan,
     activateByCode
+  };
+})();
+
+/* ==========================================================================
+   ENTREGA PROGRAMADA / PAQUETERÍA DINÁMICA POR IDIOMA (EXCLUSIVO PREMIUM)
+   ========================================================================== */
+const DeliveryHelper = (() => {
+  const COURIERS_BY_LANG = {
+    es: [
+      { id: 'mercadolibre', name: 'Mercado Libre', brandClass: 'courier-mercadolibre', icon: '🤝' },
+      { id: 'amazon', name: 'Amazon', brandClass: 'courier-amazon', icon: '📦' },
+      { id: 'correoargentino', name: 'Correo Argentino', brandClass: 'courier-correoargentino', icon: '✉️' },
+      { id: 'andreani', name: 'Andreani', brandClass: 'courier-andreani', icon: '🚚' },
+      { id: 'other', name: 'Otro Courier / Envío', brandClass: 'courier-other', icon: '📬' }
+    ],
+    en: [
+      { id: 'amazon', name: 'Amazon', brandClass: 'courier-amazon', icon: '📦' },
+      { id: 'ups', name: 'UPS', brandClass: 'courier-ups', icon: '🛡️' },
+      { id: 'fedex', name: 'FedEx', brandClass: 'courier-fedex', icon: '⚡' },
+      { id: 'uspsdhl', name: 'USPS / DHL', brandClass: 'courier-uspsdhl', icon: '✈️' },
+      { id: 'other', name: 'Other Courier', brandClass: 'courier-other', icon: '🚚' }
+    ],
+    pt: [
+      { id: 'mercadolivre', name: 'Mercado Livre', brandClass: 'courier-mercadolivre', icon: '🤝' },
+      { id: 'amazon', name: 'Amazon', brandClass: 'courier-amazon', icon: '📦' },
+      { id: 'correios', name: 'Correios', brandClass: 'courier-correios', icon: '✉️' },
+      { id: 'loggijadlog', name: 'Loggi / Jadlog', brandClass: 'courier-loggijadlog', icon: '🚚' },
+      { id: 'other', name: 'Outro Entregador', brandClass: 'courier-other', icon: '📬' }
+    ]
+  };
+
+  function getCouriers(lang) {
+    const active = lang || I18n.lang;
+    return COURIERS_BY_LANG[active] || COURIERS_BY_LANG.en;
+  }
+
+  function normalize(raw) {
+    const src = raw || {};
+    return {
+      enabled: Boolean(src.enabled),
+      courierId: String(src.courierId || '').trim(),
+      courierName: String(src.courierName || '').trim(),
+      code: String(src.code || '').trim(),
+      instruction: String(src.instruction || '').trim()
+    };
+  }
+
+  function load() {
+    try {
+      const saved = localStorage.getItem(DELIVERY_STORAGE_KEY);
+      if (!saved) return normalize({});
+      return normalize(JSON.parse(saved));
+    } catch (_) {
+      return normalize({});
+    }
+  }
+
+  function save(raw) {
+    const data = normalize(raw);
+    try {
+      localStorage.setItem(DELIVERY_STORAGE_KEY, JSON.stringify(data));
+    } catch (_) {}
+    return data;
+  }
+
+  function clear() {
+    return save({
+      enabled: false,
+      courierId: '',
+      courierName: '',
+      code: '',
+      instruction: ''
+    });
+  }
+
+  function isPremiumActive() {
+    return PlanHelper.getCurrentPlan().id !== 'basic';
+  }
+
+  function getActivePayload() {
+    if (!isPremiumActive()) return null;
+    const data = load();
+    if (!data.enabled) return null;
+    return data;
+  }
+
+  return {
+    getCouriers,
+    load,
+    save,
+    clear,
+    isPremiumActive,
+    getActivePayload
   };
 })();
 
@@ -1536,6 +1720,13 @@ function initVisitorPage() {
   const privacyFooter = document.getElementById('visitor-privacy-footer');
   const addressBanner = document.getElementById('visitor-address-banner');
   const addressText = document.getElementById('visitor-address-text');
+  const courierGrid = document.getElementById('visitor-courier-grid');
+  const deliveryCard = document.getElementById('visitor-delivery-card');
+  const deliveryCourierTag = document.getElementById('visitor-delivery-courier-tag');
+  const deliveryCodeBox = document.getElementById('visitor-delivery-code-box');
+  const deliveryCodeText = document.getElementById('visitor-delivery-code');
+  const deliveryInstructionBox = document.getElementById('visitor-delivery-instruction-box');
+  const deliveryInstructionText = document.getElementById('visitor-delivery-instruction');
 
   const targetOwnerId = OwnerIdHelper.readTargetIdFromUrl();
   const urlAddress = AddressHelper.readFromUrl();
@@ -1549,13 +1740,75 @@ function initVisitorPage() {
   let isConnectedToOwner = false;
   let retryTimer = null;
   let retryCount = 0;
+  let selectedCourier = null;
+  let receivedDeliveryData = null;
   const MAX_CONNECT_RETRIES = 20;
 
   let currentBadgeKey = 'visitor.badgeIdle';
   let currentSubtitleKey = 'visitor.subtitleIdle';
   let currentCallingTitleKey = 'visitor.callingTitle';
   let currentCallingSubKey = 'visitor.callingSubKeepOpen';
+  let currentCallingSubVars = null;
   let currentErrorKey = '';
+
+  function renderVisitorCourierGrid() {
+    if (!courierGrid) return;
+    courierGrid.innerHTML = '';
+    const couriers = DeliveryHelper.getCouriers(I18n.lang);
+    couriers.forEach((courier) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn-courier ${courier.brandClass}`;
+      btn.disabled = !targetOwnerId || isCalling;
+
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'courier-icon-badge';
+      iconSpan.setAttribute('aria-hidden', 'true');
+      iconSpan.textContent = courier.icon;
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = courier.name;
+
+      btn.appendChild(iconSpan);
+      btn.appendChild(nameSpan);
+      btn.addEventListener('click', () => startRinging(courier));
+      courierGrid.appendChild(btn);
+    });
+  }
+
+  function renderConfirmedDeliveryCard(delivery) {
+    if (!delivery || !delivery.enabled || !selectedCourier) {
+      hideElement(deliveryCard);
+      return;
+    }
+
+    receivedDeliveryData = delivery;
+
+    if (delivery.courierName) {
+      deliveryCourierTag.textContent = I18n.t('delivery.expectedCourierTag', {
+        courier: delivery.courierName
+      });
+      showElement(deliveryCourierTag);
+    } else {
+      hideElement(deliveryCourierTag);
+    }
+
+    if (delivery.code) {
+      deliveryCodeText.textContent = delivery.code;
+      showElement(deliveryCodeBox);
+    } else {
+      hideElement(deliveryCodeBox);
+    }
+
+    if (delivery.instruction) {
+      deliveryInstructionText.textContent = delivery.instruction;
+      showElement(deliveryInstructionBox);
+    } else {
+      hideElement(deliveryInstructionBox);
+    }
+
+    showElement(deliveryCard);
+  }
 
   function renderVisitorDynamicTexts() {
     const formatted = AddressHelper.formatParts(urlAddress);
@@ -1570,9 +1823,13 @@ function initVisitorPage() {
     statusBadge.textContent = I18n.t(currentBadgeKey);
     subtitle.textContent = I18n.t(currentSubtitleKey);
     callingTitle.textContent = I18n.t(currentCallingTitleKey);
-    callingSub.textContent = I18n.t(currentCallingSubKey);
+    callingSub.textContent = I18n.t(currentCallingSubKey, currentCallingSubVars);
     if (currentErrorKey) {
       errorBox.textContent = I18n.t(currentErrorKey);
+    }
+    renderVisitorCourierGrid();
+    if (receivedDeliveryData && selectedCourier) {
+      renderConfirmedDeliveryCard(receivedDeliveryData);
     }
   }
 
@@ -1595,11 +1852,12 @@ function initVisitorPage() {
     statusBadge.textContent = I18n.t(badgeKey);
   }
 
-  function setCallingTexts(titleKey, subKey) {
+  function setCallingTexts(titleKey, subKey, subVars) {
     currentCallingTitleKey = titleKey;
     currentCallingSubKey = subKey;
+    currentCallingSubVars = subVars || null;
     callingTitle.textContent = I18n.t(titleKey);
-    callingSub.textContent = I18n.t(subKey);
+    callingSub.textContent = I18n.t(subKey, currentCallingSubVars);
   }
 
   I18n.onChange(renderVisitorDynamicTexts);
@@ -1666,9 +1924,13 @@ function initVisitorPage() {
     hideElement(btnCancel);
     hideElement(ownerSpeakingBanner);
     hideElement(replyCard);
+    hideElement(deliveryCard);
     showElement(idleView);
     showElement(privacyFooter);
+    selectedCourier = null;
+    receivedDeliveryData = null;
     btnRing.disabled = !targetOwnerId;
+    renderVisitorCourierGrid();
 
     currentSubtitleKey = 'visitor.subtitleIdle';
     subtitle.textContent = I18n.t(currentSubtitleKey);
@@ -1705,7 +1967,7 @@ function initVisitorPage() {
     }
   }
 
-  async function startRinging() {
+  async function startRinging(courier) {
     if (isCalling) return;
     clearError();
 
@@ -1724,8 +1986,11 @@ function initVisitorPage() {
       return;
     }
 
+    selectedCourier = courier && courier.name ? courier : null;
+    receivedDeliveryData = null;
     isCalling = true;
     btnRing.disabled = true;
+    renderVisitorCourierGrid();
     SoundEngine.unlock();
     setStatus('ringing', 'visitor.badgePerms');
 
@@ -1751,17 +2016,29 @@ function initVisitorPage() {
     hideElement(privacyFooter);
     hideElement(ownerSpeakingBanner);
     hideElement(replyCard);
+    hideElement(deliveryCard);
     showElement(callingView);
     showElement(btnCancel);
 
     currentSubtitleKey = 'visitor.subtitleConnected';
     subtitle.textContent = I18n.t(currentSubtitleKey);
-    setCallingTexts('visitor.callingTitle', 'visitor.callingSubSending');
+    if (selectedCourier) {
+      setCallingTexts('visitor.callingTitle', 'delivery.callingCourierSub', {
+        courier: selectedCourier.name
+      });
+    } else {
+      setCallingTexts('visitor.callingTitle', 'visitor.callingSubSending');
+    }
     setStatus('ringing', 'visitor.badgeCalling');
 
-    // 1) Enviar notificación urgente en segundo plano a ntfy.sh
+    // 1) Enviar notificación urgente en segundo plano a ntfy.sh (indicando empresa si es paquetería)
     const formattedAddress = AddressHelper.formatParts(urlAddress);
-    sendNtfyDoorbellAlert(targetOwnerId, formattedAddress.fullLine, false);
+    sendNtfyDoorbellAlert(
+      targetOwnerId,
+      formattedAddress.fullLine,
+      false,
+      selectedCourier ? selectedCourier.name : ''
+    );
 
     // 2) Conectar por PeerJS exclusivamente con el ID único del dueño
     peer = new Peer(undefined, PEER_CONFIG);
@@ -1790,13 +2067,27 @@ function initVisitorPage() {
           retryTimer = null;
         }
         setCallingTexts('visitor.callingTitle', 'visitor.callingSubStreaming');
-        currentDataConn.send({ type: 'ring', timestamp: Date.now() });
+        currentDataConn.send({
+          type: 'ring',
+          timestamp: Date.now(),
+          isCourier: Boolean(selectedCourier),
+          courierId: selectedCourier ? selectedCourier.id : '',
+          courierName: selectedCourier ? selectedCourier.name : ''
+        });
       });
 
       currentDataConn.on('data', (msg) => {
         if (!msg || typeof msg !== 'object') return;
 
         switch (msg.type) {
+          case 'scheduled-delivery':
+            if (msg.delivery && msg.delivery.enabled && selectedCourier) {
+              renderConfirmedDeliveryCard(msg.delivery);
+              SoundEngine.playNotificationPing();
+              SoundEngine.vibratePattern([100, 60, 100]);
+            }
+            break;
+
           case 'owner-answered':
             setStatus('online', 'visitor.badgeConnected');
             setCallingTexts('visitor.ownerViewingTitle', 'visitor.ownerViewingSub');
@@ -1885,7 +2176,7 @@ function initVisitorPage() {
     });
   }
 
-  btnRing.addEventListener('click', startRinging);
+  btnRing.addEventListener('click', () => startRinging(null));
 
   btnCancel.addEventListener('click', () => {
     if (dataConn && dataConn.open) {
@@ -1946,6 +2237,16 @@ function initOwnerPage() {
   const planCodeInput = document.getElementById('plan-code-input');
   const planFeedback = document.getElementById('plan-feedback');
 
+  const deliveryCard = document.getElementById('delivery-card');
+  const deliveryLockedMsg = document.getElementById('delivery-locked-msg');
+  const deliveryControls = document.getElementById('delivery-controls');
+  const deliveryActivePill = document.getElementById('delivery-active-pill');
+  const deliveryToggle = document.getElementById('delivery-enabled-toggle');
+  const deliveryCourierSelect = document.getElementById('delivery-courier-select');
+  const deliveryCodeInput = document.getElementById('delivery-code-input');
+  const deliveryInstructionInput = document.getElementById('delivery-instruction-input');
+  const btnClearDelivery = document.getElementById('btn-clear-delivery');
+
   const qrModal = document.getElementById('qr-poster-modal');
   const btnCloseQrModal = document.getElementById('btn-close-qr-modal');
   const inputCalle = document.getElementById('addr-calle');
@@ -2003,18 +2304,22 @@ function initOwnerPage() {
   let currentOwnerStatusKey = 'owner.statusIdle';
   let currentStandbyDetailKey = 'owner.standbyWaiting';
   let currentCallLabelKey = 'call.visitorAtDoor';
+  let currentCallCourierName = '';
   let currentOwnerErrorKey = '';
 
   function renderOwnerDynamicTexts() {
     document.title = I18n.t('page.ownerTitle');
     statusText.textContent = I18n.t(currentOwnerStatusKey);
     standbyDetail.textContent = I18n.t(currentStandbyDetailKey);
-    callLabel.textContent = I18n.t(currentCallLabelKey);
+    callLabel.textContent = currentCallCourierName
+      ? I18n.t('call.courierAtDoor', { courier: currentCallCourierName })
+      : I18n.t(currentCallLabelKey);
     btnPttLabel.textContent = isTalking ? I18n.t('call.pttTalking') : I18n.t('call.pttHold');
     if (currentOwnerErrorKey) {
       errorBox.textContent = I18n.t(currentOwnerErrorKey);
     }
     refreshPlanUI();
+    refreshDeliveryUI();
     if (!qrModal.classList.contains('hidden')) {
       updateQrPoster();
     }
@@ -2044,7 +2349,81 @@ function initOwnerPage() {
 
   function setCallLabel(labelKey) {
     currentCallLabelKey = labelKey;
-    callLabel.textContent = I18n.t(labelKey);
+    callLabel.textContent = currentCallCourierName
+      ? I18n.t('call.courierAtDoor', { courier: currentCallCourierName })
+      : I18n.t(labelKey);
+  }
+
+  function refreshDeliveryUI() {
+    if (!deliveryCard) return;
+    const isPremium = DeliveryHelper.isPremiumActive();
+    const couriers = DeliveryHelper.getCouriers(I18n.lang);
+    const saved = DeliveryHelper.load();
+
+    // Poblar selector con las empresas del idioma activo
+    deliveryCourierSelect.innerHTML = '';
+    couriers.forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = `${c.icon} ${c.name}`;
+      deliveryCourierSelect.appendChild(opt);
+    });
+
+    const match = couriers.find((c) => c.id === saved.courierId) || couriers[0];
+    if (match) {
+      deliveryCourierSelect.value = match.id;
+    }
+
+    deliveryToggle.checked = saved.enabled;
+    deliveryCodeInput.value = saved.code;
+    deliveryInstructionInput.value = saved.instruction;
+
+    deliveryCard.classList.toggle('is-locked', !isPremium);
+    deliveryControls.classList.toggle('is-disabled', !isPremium);
+
+    if (isPremium) {
+      hideElement(deliveryLockedMsg);
+      if (saved.enabled) {
+        showElement(deliveryActivePill);
+      } else {
+        hideElement(deliveryActivePill);
+      }
+    } else {
+      showElement(deliveryLockedMsg);
+      hideElement(deliveryActivePill);
+    }
+  }
+
+  function saveDeliveryFromForm() {
+    const couriers = DeliveryHelper.getCouriers(I18n.lang);
+    const selected = couriers.find((c) => c.id === deliveryCourierSelect.value) || couriers[0];
+    const updated = DeliveryHelper.save({
+      enabled: deliveryToggle.checked,
+      courierId: selected ? selected.id : '',
+      courierName: selected ? selected.name : '',
+      code: deliveryCodeInput.value,
+      instruction: deliveryInstructionInput.value
+    });
+
+    if (DeliveryHelper.isPremiumActive() && updated.enabled) {
+      showElement(deliveryActivePill);
+    } else {
+      hideElement(deliveryActivePill);
+    }
+  }
+
+  function sendScheduledDeliveryIfActive(conn) {
+    if (!conn || !conn.open) return;
+    const payload = DeliveryHelper.getActivePayload();
+    if (!payload) return;
+    try {
+      conn.send({
+        type: 'scheduled-delivery',
+        delivery: payload
+      });
+    } catch (err) {
+      console.warn('No se pudo enviar la entrega programada por PeerJS:', err);
+    }
   }
 
   function showToast(text) {
@@ -2495,6 +2874,7 @@ function initOwnerPage() {
     }
 
     currentVisitorId = null;
+    currentCallCourierName = '';
     remoteVideo.srcObject = null;
     setOwnerStatus('online', 'owner.statusOnline');
   }
@@ -2573,11 +2953,17 @@ function initOwnerPage() {
       activeDataConn = conn;
       currentVisitorId = conn.peer;
 
+      conn.on('open', () => {
+        sendScheduledDeliveryIfActive(conn);
+      });
+
       conn.on('data', (msg) => {
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'ring') {
+          currentCallCourierName = msg.isCourier && msg.courierName ? String(msg.courierName) : '';
           setOwnerStatus('ringing', 'owner.statusRinging');
           openCallScreen(true);
+          sendScheduledDeliveryIfActive(conn);
         } else if (msg.type === 'hangup') {
           endActiveCall(false);
         }
@@ -2975,8 +3361,30 @@ function initOwnerPage() {
       if (result.ok) {
         planCodeInput.value = '';
         refreshPlanUI();
+        refreshDeliveryUI();
         SoundEngine.vibratePattern([60, 40, 60]);
       }
+    });
+  }
+
+  // Eventos de Entrega Programada (Paquetería Premium)
+  if (deliveryToggle) {
+    deliveryToggle.addEventListener('change', saveDeliveryFromForm);
+  }
+  if (deliveryCourierSelect) {
+    deliveryCourierSelect.addEventListener('change', saveDeliveryFromForm);
+  }
+  if (deliveryCodeInput) {
+    deliveryCodeInput.addEventListener('input', saveDeliveryFromForm);
+  }
+  if (deliveryInstructionInput) {
+    deliveryInstructionInput.addEventListener('input', saveDeliveryFromForm);
+  }
+  if (btnClearDelivery) {
+    btnClearDelivery.addEventListener('click', () => {
+      DeliveryHelper.clear();
+      refreshDeliveryUI();
+      SoundEngine.vibratePattern(30);
     });
   }
 
