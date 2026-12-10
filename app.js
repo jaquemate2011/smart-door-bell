@@ -7,6 +7,7 @@ const OWNER_ID_STORAGE_KEY = 'portero_qr_owner_id_v1';
 const PLAN_STORAGE_KEY = 'portero_qr_plan_v1';
 const LANG_STORAGE_KEY = 'portero_qr_lang_v1';
 const DELIVERY_STORAGE_KEY = 'portero_qr_delivery_v1';
+const PRICES_STORAGE_KEY = 'portero_qr_prices_usd_v1';
 
 // Servidores STUN públicos para atravesar NAT entre Wi-Fi y datos móviles (4G/5G)
 const PEER_CONFIG = {
@@ -72,6 +73,7 @@ const I18n = (() => {
       'visitor.ownerSpeaking': 'El dueño está hablando...',
       'visitor.ownerMessageLabel': 'Mensaje del dueño',
       'visitor.cancelCall': 'Cancelar llamada',
+      'visitor.permissionTip': '💡 Tocá el botón verde y elegí "Permitir" cuando tu teléfono pida usar la cámara para que puedan atenderte.',
       'visitor.privacyFooter': 'Al tocar el timbre se solicitará acceso a tu cámara frontal y micrófono para que el dueño pueda verte y escucharte.',
       'visitor.errMissingId': 'Este enlace no contiene un código de puerta válido (?id=...). Escaneá el código QR pegado en la puerta.',
       'visitor.errHttps': 'Esta aplicación necesita HTTPS para activar la cámara y el micrófono en el celular.',
@@ -117,6 +119,8 @@ const I18n = (() => {
       'owner.errIdBusy': 'El ID del portero está ocupado (quizás tenés otra pestaña abierta). Reintentando en 4 segundos...',
       'owner.errServer': 'Error de conexión con el servidor. Verificá internet; reintentando...',
       'owner.footer': 'Mantené esta app abierta para recibir alertas al instante. Podés instalarla desde el menú del navegador ("Agregar a pantalla de inicio").',
+      'owner.btnCheckUpdates': 'Buscar actualizaciones',
+      'owner.checkingUpdates': 'Limpiando caché y actualizando...',
 
       'ntfy.badge': '2° PLANO',
       'ntfy.title': 'Recibí el timbre con el celular bloqueado',
@@ -140,27 +144,68 @@ const I18n = (() => {
       'ntfy.testBody': '¡Configuración lista! Recibirás avisos urgentes aquí aunque la app esté cerrada o el celular bloqueado.',
 
       'plans.kicker': 'PLAN DEL SERVICIO',
-      'plans.basicName': 'Plan Básico',
+      'plans.chooseTitle': 'Elegí tu plan',
+      'plans.freeLabel': 'Gratis',
+      'plans.freePrice': 'Gratis ($ 0)',
+      'plans.midBadge': 'FOTO AUTO',
+      'plans.proBadge': 'FULL',
+      'plans.mostPopular': 'MÁS ELEGIDO',
+      'plans.basicName': 'Básico',
       'plans.basicPill': 'BÁSICO',
-      'plans.basicDesc': 'Video en vivo, walkie-talkie y respuestas rápidas. Ingresá un código Premium para habilitar el registro automático de visitas.',
-      'plans.photoName': 'Plan Foto',
-      'plans.photoPill': 'PLAN FOTO',
-      'plans.photoDesc': 'Captura automática de una foto JPEG a los 2 segundos cada vez que tocan el timbre, guardada en tu Historial de Visitas.',
-      'plans.videoName': 'Plan Video',
-      'plans.videoPill': 'PLAN VIDEO',
-      'plans.videoDesc': 'Grabación automática de un clip de video de 8 segundos cada vez que tocan el timbre, guardado en tu Historial de Visitas.',
-      'plans.fullName': 'Plan Full (Foto + Video)',
-      'plans.fullPill': 'PLAN FULL',
-      'plans.fullDesc': 'Máxima seguridad: captura foto JPEG a los 2 segundos y graba un video automático de 8 segundos de cada visita.',
-      'plans.featPhoto': 'Foto automática (2s)',
-      'plans.featPhotoActive': '✓ Foto automática (2s)',
-      'plans.featVideo': 'Video automático (8s)',
-      'plans.featVideoActive': '✓ Video automático (8s)',
-      'plans.inputPlaceholder': 'Código (ej: FOTO2026, VIDEO2026, FULL2026)',
-      'plans.btnActivate': 'Activar',
-      'plans.errEmpty': 'Ingresá un código de activación.',
-      'plans.errInvalid': 'Código inválido. Probá con FOTO2026, VIDEO2026 o FULL2026.',
-      'plans.activatedOk': '¡{{plan}} activado correctamente!',
+      'plans.basicFeat1': 'Timbre en vivo con alerta sonora',
+      'plans.basicFeat2': 'Video unidireccional (sin mostrar tu cámara)',
+      'plans.basicFeat3': 'Walkie-talkie y respuestas rápidas',
+      'plans.intermedioName': 'Intermedio',
+      'plans.intermedioPill': 'INTERMEDIO',
+      'plans.intermedioFeat1': 'Todo lo del Plan Básico',
+      'plans.intermedioFeat2': 'Foto automática JPEG a los 2 segundos',
+      'plans.intermedioFeat3': 'Historial de visitas por 30 días',
+      'plans.premiumName': 'Premium',
+      'plans.premiumPill': 'PREMIUM',
+      'plans.premiumFeat1': 'Todo lo del Plan Intermedio',
+      'plans.premiumFeat2': 'Video automático de 8 segundos por visita',
+      'plans.premiumFeat3': 'Descarga y compartir por WhatsApp',
+      'plans.premiumFeat4': 'Desbloqueo exclusivo de Entrega Programada (Paquetería)',
+      'plans.btnActive': 'Activo',
+      'plans.btnSelectBasic': 'Seleccionar',
+      'plans.btnBuyIntermedio': 'Contratar Intermedio',
+      'plans.btnBuyPremium': 'Contratar Premium',
+      'plans.rateLiveNote': 'Cotización dólar oficial BCRA hoy: $ {{rate}} ARS (actualizada en vivo).',
+      'plans.rateFallbackNote': 'Cotización dólar oficial de referencia: $ {{rate}} ARS.',
+
+      'license.modalTitle': 'Activar Licencia',
+      'license.selectedPlanLabel': 'Plan elegido',
+      'license.amountLabel': 'Monto a abonar',
+      'license.houseIdLabel': 'ID único de tu casa',
+      'license.bindingNote': 'La clave de activación queda vinculada exclusivamente al ID único de esta casa y no funciona en otro teléfono.',
+      'license.btnRequestWa': 'Solicitar Clave por WhatsApp',
+      'license.keyInputLabel': '¿Ya recibiste tu clave? Pegala acá:',
+      'license.keyPh': 'Ej: PRM-XXXX-XXXX',
+      'license.btnActivate': 'Activar Licencia',
+      'license.waRequestMsg': '¡Hola! Quiero contratar el Plan {{plan}} de Portero Visor QR.\n• ID de mi casa: {{id}}\n• Monto: {{price}}\n¿Me pasás los datos para abonar y recibir mi clave de activación?',
+      'license.errEmpty': 'Pegá tu clave de activación para continuar.',
+      'license.errInvalid': 'Clave inválida para este ID de casa ({{id}}). Verificá que la copiaste correctamente.',
+      'license.activatedOk': '¡Plan {{plan}} activado correctamente en esta casa!',
+
+      'admin.modalTitle': 'Modo Administrador',
+      'admin.passLabel': 'Contraseña maestra',
+      'admin.btnEnter': 'Ingresar',
+      'admin.errWrongPass': 'Contraseña incorrecta.',
+      'admin.genTitle': 'Generador de Licencias Únicas',
+      'admin.clientIdLabel': 'ID de casa del cliente',
+      'admin.clientPlanLabel': 'Plan a habilitar',
+      'admin.btnGenerate': 'Generar Clave Única',
+      'admin.generatedLabel': 'Clave generada para este ID',
+      'admin.btnCopyKey': 'Copiar Clave',
+      'admin.copiedKey': '¡Clave copiada!',
+      'admin.btnSendWa': 'Enviar WhatsApp',
+      'admin.errClientId': 'Ingresá un ID de casa válido (ej: timbre-abc123).',
+      'admin.waSendKeyMsg': '¡Gracias por activar tu Portero Visor QR!\n• Plan: {{plan}}\n• ID de tu casa: {{id}}\n• Tu Clave Única de Activación: {{key}}\nPegala en "Contratar {{plan}}" dentro de tu app.',
+      'admin.pricesTitle': 'Ajuste de Precios Base (USD)',
+      'admin.priceMidLabel': 'Intermedio (USD)',
+      'admin.priceProLabel': 'Premium (USD)',
+      'admin.btnSavePrices': 'Guardar Precios',
+      'admin.pricesSaved': 'Precios actualizados correctamente.',
 
       'poster.modalTitle': 'Cartel QR para la puerta',
       'poster.labelStreet': 'Calle',
@@ -178,13 +223,21 @@ const I18n = (() => {
       'poster.topBand': 'PORTERO INTELIGENTE',
       'poster.defaultTitle': 'Timbre de la puerta',
       'poster.cta': 'ESCANEÁ EL CÓDIGO QR PARA TOCAR TIMBRE',
-      'poster.step1': 'Apuntá la cámara de tu celular al código QR.',
-      'poster.step2Html': 'Abrí el enlace y tocá <strong>«TOCAR TIMBRE»</strong>.',
-      'poster.step2Plain': '2. Abrí el enlace y tocá «TOCAR TIMBRE».',
-      'poster.step1Plain': '1. Apuntá la cámara de tu celular al código QR.',
-      'poster.step3': 'Aceptá cámara y micrófono para avisar que llegaste.',
-      'poster.step3Plain': '3. Aceptá cámara y micrófono para avisar que llegaste.',
+      'poster.step1': 'Apuntá la cámara de tu celular al QR',
+      'poster.step2': 'Tocá el botón TIMBRE y aceptá el permiso de cámara',
+      'poster.step3': 'Aguardá mirando la pantalla',
       'poster.btnDownload': 'Descargar Cartel',
+
+      'help.btnOpen': '❓ ¿Cómo funciona? (Guía rápida)',
+      'help.modalTitle': '¿Cómo funciona?',
+      'help.intro': 'En 3 pasos simples ya tenés tu portero visor funcionando:',
+      'help.step1Title': 'Pegá el QR en tu puerta',
+      'help.step1Text': 'Tocá "Crear Cartel QR", escribí tu dirección, imprimilo y pegalo afuera.',
+      'help.step2Title': 'Activá tu celular',
+      'help.step2Text': 'Tocá "Activar Sistema y Sonido" para recibir llamados (y activá las alertas en 2° plano para que suene con la pantalla bloqueada).',
+      'help.step3Title': 'Atendé sin que te vean',
+      'help.step3Text': 'Cuando toquen, vas a ver en vivo quién es. Mantené apretado el micrófono para hablar o tocá una respuesta rápida.',
+      'help.btnGotIt': 'Entendido, ¡empezar!',
       'poster.btnPrint': 'Imprimir',
       'poster.btnCopyUrl': 'Copiar enlace del QR',
       'poster.qrOffline': 'Conectate a internet para generar el QR',
@@ -205,9 +258,9 @@ const I18n = (() => {
       'share.whatsappMsg': '¡Probá este Portero Visor Inteligente con código QR para tu casa! Es gratis, funciona desde tu celular y te genera tu propio cartel QR privado. Abrilo e instalalo acá: {{url}}',
 
       'history.title': 'Historial de Visitas',
-      'history.noticeBasic': 'Plan actual: Básico (sin captura automática). Activá FOTO2026, VIDEO2026 o FULL2026 en "Plan del Servicio".',
+      'history.noticeBasic': 'Plan actual: Básico (sin captura automática). Contratá Intermedio o Premium en "Plan del Servicio".',
       'history.noticeActive': 'Plan activo: {{plan}} — las capturas se guardan automáticamente en este dispositivo.',
-      'history.empty': 'Todavía no hay visitas registradas. Con Plan Foto, Video o Full se guardarán aquí automáticamente cada vez que toquen tu timbre.',
+      'history.empty': 'Todavía no hay visitas registradas. Con Plan Intermedio o Premium se guardarán aquí automáticamente cada vez que toquen tu timbre.',
       'history.btnClearAll': 'Vaciar todo el historial',
       'history.confirmClear': '¿Querés eliminar todas las fotos y videos del Historial de Visitas?',
       'history.tagPhoto': 'FOTO',
@@ -247,7 +300,7 @@ const I18n = (() => {
       'delivery.premiumBadge': 'EXCLUSIVO PREMIUM',
       'delivery.panelTitle': '📦 Entrega Programada (Paquetería)',
       'delivery.activePill': 'ACTIVA',
-      'delivery.lockedMsg': 'Activá un código Premium (Plan Foto, Video o Full) para configurar entregas programadas y mostrar tu clave automáticamente al repartidor.',
+      'delivery.lockedMsg': 'Disponible exclusivamente en el Plan Premium. Contratá el Plan Premium arriba para mostrar tu código automáticamente al repartidor.',
       'delivery.toggleLabel': 'Estoy esperando un paquete',
       'delivery.courierLabel': 'Empresa de paquetería',
       'delivery.codeLabel': 'Clave de entrega / PIN o N° de envío',
@@ -291,6 +344,7 @@ const I18n = (() => {
       'visitor.ownerSpeaking': 'The owner is speaking...',
       'visitor.ownerMessageLabel': 'Message from owner',
       'visitor.cancelCall': 'Cancel call',
+      'visitor.permissionTip': '💡 Tap the green button and choose "Allow" when your phone asks to use the camera so the owner can answer.',
       'visitor.privacyFooter': 'Ringing the doorbell requests access to your front camera and microphone so the owner can see and hear you.',
       'visitor.errMissingId': 'This link does not contain a valid door code (?id=...). Please scan the QR code posted on the door.',
       'visitor.errHttps': 'This app requires HTTPS to enable the camera and microphone on mobile devices.',
@@ -336,6 +390,8 @@ const I18n = (() => {
       'owner.errIdBusy': 'This doorbell ID is busy (another tab may be open). Retrying in 4 seconds...',
       'owner.errServer': 'Server connection error. Check your internet; retrying...',
       'owner.footer': 'Keep this app open for instant alerts. You can install it from your browser menu ("Add to Home Screen").',
+      'owner.btnCheckUpdates': 'Check for updates',
+      'owner.checkingUpdates': 'Clearing cache and updating...',
 
       'ntfy.badge': 'BACKGROUND',
       'ntfy.title': 'Get doorbell alerts with screen locked',
@@ -359,27 +415,68 @@ const I18n = (() => {
       'ntfy.testBody': 'All set! You will receive urgent alerts here even when the app is closed or screen is locked.',
 
       'plans.kicker': 'SERVICE PLAN',
-      'plans.basicName': 'Basic Plan',
+      'plans.chooseTitle': 'Choose your plan',
+      'plans.freeLabel': 'Free',
+      'plans.freePrice': 'Free ($0)',
+      'plans.midBadge': 'AUTO PHOTO',
+      'plans.proBadge': 'FULL',
+      'plans.mostPopular': 'MOST POPULAR',
+      'plans.basicName': 'Basic',
       'plans.basicPill': 'BASIC',
-      'plans.basicDesc': 'Live video, walkie-talkie, and quick replies. Enter a Premium code to enable automatic visit recording.',
-      'plans.photoName': 'Photo Plan',
-      'plans.photoPill': 'PHOTO PLAN',
-      'plans.photoDesc': 'Automatically captures a JPEG photo 2 seconds after each ring, saved to your Visit History.',
-      'plans.videoName': 'Video Plan',
-      'plans.videoPill': 'VIDEO PLAN',
-      'plans.videoDesc': 'Automatically records an 8-second video clip on every ring, saved to your Visit History.',
-      'plans.fullName': 'Full Plan (Photo + Video)',
-      'plans.fullPill': 'FULL PLAN',
-      'plans.fullDesc': 'Maximum security: automatically captures a JPEG photo (2s) and records an 8-second video clip on every visit.',
-      'plans.featPhoto': 'Auto photo (2s)',
-      'plans.featPhotoActive': '✓ Auto photo (2s)',
-      'plans.featVideo': 'Auto video (8s)',
-      'plans.featVideoActive': '✓ Auto video (8s)',
-      'plans.inputPlaceholder': 'Code (e.g. FOTO2026, VIDEO2026, FULL2026)',
-      'plans.btnActivate': 'Activate',
-      'plans.errEmpty': 'Please enter an activation code.',
-      'plans.errInvalid': 'Invalid code. Try FOTO2026, VIDEO2026, or FULL2026.',
-      'plans.activatedOk': '{{plan}} activated successfully!',
+      'plans.basicFeat1': 'Live doorbell with loud chime alert',
+      'plans.basicFeat2': 'One-way video (your camera stays private)',
+      'plans.basicFeat3': 'Walkie-talkie and quick replies',
+      'plans.intermedioName': 'Intermediate',
+      'plans.intermedioPill': 'INTERMEDIATE',
+      'plans.intermedioFeat1': 'Everything in Basic Plan',
+      'plans.intermedioFeat2': 'Automatic JPEG photo after 2 seconds',
+      'plans.intermedioFeat3': '30-day visit history',
+      'plans.premiumName': 'Premium',
+      'plans.premiumPill': 'PREMIUM',
+      'plans.premiumFeat1': 'Everything in Intermediate Plan',
+      'plans.premiumFeat2': 'Automatic 8-second video clip per visit',
+      'plans.premiumFeat3': 'Download & WhatsApp sharing',
+      'plans.premiumFeat4': 'Exclusive unlock for Scheduled Delivery (Packages)',
+      'plans.btnActive': 'Active',
+      'plans.btnSelectBasic': 'Select',
+      'plans.btnBuyIntermedio': 'Get Intermediate',
+      'plans.btnBuyPremium': 'Get Premium',
+      'plans.rateLiveNote': 'Official USD/ARS rate: $ {{rate}} ARS (live).',
+      'plans.rateFallbackNote': 'Reference USD/ARS rate: $ {{rate}} ARS.',
+
+      'license.modalTitle': 'Activate License',
+      'license.selectedPlanLabel': 'Selected plan',
+      'license.amountLabel': 'Amount',
+      'license.houseIdLabel': 'Your unique home ID',
+      'license.bindingNote': 'Your activation key is mathematically tied to this home ID and will not work on another phone.',
+      'license.btnRequestWa': 'Request Key via WhatsApp',
+      'license.keyInputLabel': 'Already have your key? Paste it here:',
+      'license.keyPh': 'e.g. PRM-XXXX-XXXX',
+      'license.btnActivate': 'Activate License',
+      'license.waRequestMsg': 'Hi! I would like to subscribe to the {{plan}} Plan for Smart QR Doorbell.\n• Home ID: {{id}}\n• Price: {{price}}\nPlease send me payment details and my activation key.',
+      'license.errEmpty': 'Please paste your activation key.',
+      'license.errInvalid': 'Invalid key for this home ID ({{id}}). Please double-check your license code.',
+      'license.activatedOk': '{{plan}} Plan activated successfully for this home!',
+
+      'admin.modalTitle': 'Administrator Mode',
+      'admin.passLabel': 'Master password',
+      'admin.btnEnter': 'Sign in',
+      'admin.errWrongPass': 'Incorrect password.',
+      'admin.genTitle': 'Unique License Generator',
+      'admin.clientIdLabel': 'Client home ID',
+      'admin.clientPlanLabel': 'Plan to enable',
+      'admin.btnGenerate': 'Generate Unique Key',
+      'admin.generatedLabel': 'Generated key for this ID',
+      'admin.btnCopyKey': 'Copy Key',
+      'admin.copiedKey': 'Key copied!',
+      'admin.btnSendWa': 'Send WhatsApp',
+      'admin.errClientId': 'Enter a valid home ID (e.g. timbre-abc123).',
+      'admin.waSendKeyMsg': 'Thank you for activating Smart QR Doorbell!\n• Plan: {{plan}}\n• Home ID: {{id}}\n• Your Unique Activation Key: {{key}}\nPaste it inside the app under "{{plan}}".',
+      'admin.pricesTitle': 'Base Price Settings (USD)',
+      'admin.priceMidLabel': 'Intermediate (USD)',
+      'admin.priceProLabel': 'Premium (USD)',
+      'admin.btnSavePrices': 'Save Prices',
+      'admin.pricesSaved': 'Prices updated successfully.',
 
       'poster.modalTitle': 'Door QR Sign',
       'poster.labelStreet': 'Street',
@@ -397,13 +494,21 @@ const I18n = (() => {
       'poster.topBand': 'SMART DOORBELL',
       'poster.defaultTitle': 'Front Doorbell',
       'poster.cta': 'SCAN THE QR CODE TO RING THE DOORBELL',
-      'poster.step1': 'Point your phone camera at the QR code.',
-      'poster.step2Html': 'Open the link and tap <strong>"RING DOORBELL"</strong>.',
-      'poster.step1Plain': '1. Point your phone camera at the QR code.',
-      'poster.step2Plain': '2. Open the link and tap "RING DOORBELL".',
-      'poster.step3': 'Allow camera and microphone to alert the owner.',
-      'poster.step3Plain': '3. Allow camera and microphone to alert the owner.',
+      'poster.step1': 'Point your phone camera at the QR',
+      'poster.step2': 'Tap the DOORBELL button and allow camera access',
+      'poster.step3': 'Wait while looking at the screen',
       'poster.btnDownload': 'Download Sign',
+
+      'help.btnOpen': '❓ How does it work? (Quick Guide)',
+      'help.modalTitle': 'How does it work?',
+      'help.intro': 'Your smart video doorbell is ready in 3 easy steps:',
+      'help.step1Title': 'Stick the QR on your door',
+      'help.step1Text': 'Tap "Create / Print QR Sign", enter your address, print it, and stick it outside.',
+      'help.step2Title': 'Activate your phone',
+      'help.step2Text': 'Tap "Activate System & Sound" to receive calls (and enable background alerts so it rings even with the screen locked).',
+      'help.step3Title': 'Answer without being seen',
+      'help.step3Text': 'When someone rings, you\'ll see them live. Hold the microphone button to talk or tap a quick reply.',
+      'help.btnGotIt': 'Got it, let\'s start!',
       'poster.btnPrint': 'Print',
       'poster.btnCopyUrl': 'Copy QR link',
       'poster.qrOffline': 'Connect to internet to generate QR',
@@ -424,9 +529,9 @@ const I18n = (() => {
       'share.whatsappMsg': 'Check out this Smart QR Video Doorbell for your home! It is free, works right from your phone, and generates your own private QR door sign. Open and install it here: {{url}}',
 
       'history.title': 'Visit History',
-      'history.noticeBasic': 'Current plan: Basic (no auto-recording). Activate FOTO2026, VIDEO2026, or FULL2026 in "Service Plan".',
+      'history.noticeBasic': 'Current plan: Basic (no auto-recording). Upgrade to Intermediate or Premium in "Service Plan".',
       'history.noticeActive': 'Active plan: {{plan}} — captures are saved automatically on this device.',
-      'history.empty': 'No visits recorded yet. With Photo, Video, or Full Plan, visits will be saved here automatically whenever someone rings.',
+      'history.empty': 'No visits recorded yet. With Intermediate or Premium Plan, visits will be saved here automatically whenever someone rings.',
       'history.btnClearAll': 'Clear all history',
       'history.confirmClear': 'Delete all photos and videos from Visit History?',
       'history.tagPhoto': 'PHOTO',
@@ -466,7 +571,7 @@ const I18n = (() => {
       'delivery.premiumBadge': 'PREMIUM ONLY',
       'delivery.panelTitle': '📦 Scheduled Delivery (Packages)',
       'delivery.activePill': 'ACTIVE',
-      'delivery.lockedMsg': 'Activate a Premium code (Photo, Video, or Full Plan) to set up scheduled deliveries and automatically display your delivery code to drivers.',
+      'delivery.lockedMsg': 'Exclusively unlocked on the Premium Plan. Upgrade to Premium above to automatically display your delivery code to drivers.',
       'delivery.toggleLabel': 'I am expecting a package',
       'delivery.courierLabel': 'Courier / Carrier',
       'delivery.codeLabel': 'Delivery Code / PIN or Tracking #',
@@ -510,6 +615,7 @@ const I18n = (() => {
       'visitor.ownerSpeaking': 'O morador está falando...',
       'visitor.ownerMessageLabel': 'Mensagem do morador',
       'visitor.cancelCall': 'Cancelar chamada',
+      'visitor.permissionTip': '💡 Toque no botão verde e escolha "Permitir" quando seu celular pedir para usar a câmera para poderem atender você.',
       'visitor.privacyFooter': 'Ao tocar a campainha será solicitado acesso à sua câmera frontal e microfone para que o morador possa ver e ouvir você.',
       'visitor.errMissingId': 'Este link não contém um código de porta válido (?id=...). Escaneie o QR Code na porta.',
       'visitor.errHttps': 'Este aplicativo precisa de HTTPS para ativar a câmera e o microfone no celular.',
@@ -555,6 +661,8 @@ const I18n = (() => {
       'owner.errIdBusy': 'O ID do porteiro está ocupado (talvez haja outra aba aberta). Tentando em 4 segundos...',
       'owner.errServer': 'Erro de conexão com o servidor. Verifique a internet; reconectando...',
       'owner.footer': 'Mantenha este app aberto para alertas imediatos. Você pode instalá-lo pelo menu do navegador ("Adicionar à tela inicial").',
+      'owner.btnCheckUpdates': 'Buscar atualizações',
+      'owner.checkingUpdates': 'Limpando cache e atualizando...',
 
       'ntfy.badge': '2º PLANO',
       'ntfy.title': 'Receba a campainha com o celular bloqueado',
@@ -578,27 +686,68 @@ const I18n = (() => {
       'ntfy.testBody': 'Tudo pronto! Você receberá alertas urgentes aqui mesmo com o app fechado ou a tela bloqueada.',
 
       'plans.kicker': 'PLANO DO SERVIÇO',
-      'plans.basicName': 'Plano Básico',
+      'plans.chooseTitle': 'Escolha seu plano',
+      'plans.freeLabel': 'Grátis',
+      'plans.freePrice': 'Grátis ($ 0)',
+      'plans.midBadge': 'FOTO AUTO',
+      'plans.proBadge': 'FULL',
+      'plans.mostPopular': 'MAIS ESCOLHIDO',
+      'plans.basicName': 'Básico',
       'plans.basicPill': 'BÁSICO',
-      'plans.basicDesc': 'Vídeo ao vivo, walkie-talkie e respostas rápidas. Insira um código Premium para ativar o registro automático de visitas.',
-      'plans.photoName': 'Plano Foto',
-      'plans.photoPill': 'PLANO FOTO',
-      'plans.photoDesc': 'Captura automática de foto JPEG após 2 segundos sempre que tocarem a campainha, salva no Histórico de Visitas.',
-      'plans.videoName': 'Plano Vídeo',
-      'plans.videoPill': 'PLANO VÍDEO',
-      'plans.videoDesc': 'Gravação automática de vídeo de 8 segundos sempre que tocarem a campainha, salvo no Histórico de Visitas.',
-      'plans.fullName': 'Plano Full (Foto + Vídeo)',
-      'plans.fullPill': 'PLANO FULL',
-      'plans.fullDesc': 'Segurança máxima: captura foto JPEG (2s) e grava vídeo automático de 8 segundos de cada visita.',
-      'plans.featPhoto': 'Foto automática (2s)',
-      'plans.featPhotoActive': '✓ Foto automática (2s)',
-      'plans.featVideo': 'Vídeo automático (8s)',
-      'plans.featVideoActive': '✓ Vídeo automático (8s)',
-      'plans.inputPlaceholder': 'Código (ex: FOTO2026, VIDEO2026, FULL2026)',
-      'plans.btnActivate': 'Ativar',
-      'plans.errEmpty': 'Digite um código de ativação.',
-      'plans.errInvalid': 'Código inválido. Tente FOTO2026, VIDEO2026 ou FULL2026.',
-      'plans.activatedOk': '{{plan}} ativado com sucesso!',
+      'plans.basicFeat1': 'Campainha ao vivo com toque forte',
+      'plans.basicFeat2': 'Vídeo unidirecional (sua câmera fica oculta)',
+      'plans.basicFeat3': 'Walkie-talkie e respostas rápidas',
+      'plans.intermedioName': 'Intermediário',
+      'plans.intermedioPill': 'INTERMEDIÁRIO',
+      'plans.intermedioFeat1': 'Tudo do Plano Básico',
+      'plans.intermedioFeat2': 'Foto automática JPEG após 2 segundos',
+      'plans.intermedioFeat3': 'Histórico de visitas por 30 dias',
+      'plans.premiumName': 'Premium',
+      'plans.premiumPill': 'PREMIUM',
+      'plans.premiumFeat1': 'Tudo do Plano Intermediário',
+      'plans.premiumFeat2': 'Vídeo automático de 8 segundos por visita',
+      'plans.premiumFeat3': 'Download e compartilhamento no WhatsApp',
+      'plans.premiumFeat4': 'Desbloqueio exclusivo de Entrega Programada (Encomendas)',
+      'plans.btnActive': 'Ativo',
+      'plans.btnSelectBasic': 'Selecionar',
+      'plans.btnBuyIntermedio': 'Contratar Intermediário',
+      'plans.btnBuyPremium': 'Contratar Premium',
+      'plans.rateLiveNote': 'Cotação oficial USD/ARS: $ {{rate}} ARS (ao vivo).',
+      'plans.rateFallbackNote': 'Cotação de referência USD/ARS: $ {{rate}} ARS.',
+
+      'license.modalTitle': 'Ativar Licença',
+      'license.selectedPlanLabel': 'Plano escolhido',
+      'license.amountLabel': 'Valor',
+      'license.houseIdLabel': 'ID único da sua casa',
+      'license.bindingNote': 'A chave de ativação é vinculada exclusivamente ao ID desta casa e não funciona em outro celular.',
+      'license.btnRequestWa': 'Solicitar Chave pelo WhatsApp',
+      'license.keyInputLabel': 'Já recebeu sua chave? Cole aqui:',
+      'license.keyPh': 'Ex: PRM-XXXX-XXXX',
+      'license.btnActivate': 'Ativar Licença',
+      'license.waRequestMsg': 'Olá! Quero contratar o Plano {{plan}} do Porteiro Inteligente QR.\n• ID da minha casa: {{id}}\n• Valor: {{price}}\nPode me enviar os dados para pagamento e a chave de ativação?',
+      'license.errEmpty': 'Cole sua chave de ativação para continuar.',
+      'license.errInvalid': 'Chave inválida para este ID de casa ({{id}}). Confira o código digitado.',
+      'license.activatedOk': 'Plano {{plan}} ativado com sucesso nesta casa!',
+
+      'admin.modalTitle': 'Modo Administrador',
+      'admin.passLabel': 'Senha mestra',
+      'admin.btnEnter': 'Entrar',
+      'admin.errWrongPass': 'Senha incorreta.',
+      'admin.genTitle': 'Gerador de Licenças Únicas',
+      'admin.clientIdLabel': 'ID de casa do cliente',
+      'admin.clientPlanLabel': 'Plano a liberar',
+      'admin.btnGenerate': 'Gerar Chave Única',
+      'admin.generatedLabel': 'Chave gerada para este ID',
+      'admin.btnCopyKey': 'Copiar Chave',
+      'admin.copiedKey': 'Chave copiada!',
+      'admin.btnSendWa': 'Enviar WhatsApp',
+      'admin.errClientId': 'Digite um ID de casa válido (ex: timbre-abc123).',
+      'admin.waSendKeyMsg': 'Obrigado por ativar seu Porteiro Inteligente QR!\n• Plano: {{plan}}\n• ID da casa: {{id}}\n• Sua Chave Única de Ativação: {{key}}\nCole esta chave no app em "{{plan}}".',
+      'admin.pricesTitle': 'Ajuste de Preços Base (USD)',
+      'admin.priceMidLabel': 'Intermediário (USD)',
+      'admin.priceProLabel': 'Premium (USD)',
+      'admin.btnSavePrices': 'Salvar Preços',
+      'admin.pricesSaved': 'Preços atualizados com sucesso.',
 
       'poster.modalTitle': 'Cartaz QR para a porta',
       'poster.labelStreet': 'Rua',
@@ -616,13 +765,21 @@ const I18n = (() => {
       'poster.topBand': 'PORTEIRO INTELIGENTE',
       'poster.defaultTitle': 'Campainha da Porta',
       'poster.cta': 'ESCANEIE O QR CODE PARA TOCAR A CAMPAINHA',
-      'poster.step1': 'Aponte a câmera do celular para o QR Code.',
-      'poster.step2Html': 'Abra o link e toque em <strong>«TOCAR CAMPAINHA»</strong>.',
-      'poster.step1Plain': '1. Aponte a câmera do celular para o QR Code.',
-      'poster.step2Plain': '2. Abra o link e toque em «TOCAR CAMPAINHA».',
-      'poster.step3': 'Permita câmera e microfone para avisar que chegou.',
-      'poster.step3Plain': '3. Permita câmera e microfone para avisar que chegou.',
+      'poster.step1': 'Aponte a câmera do celular para o QR',
+      'poster.step2': 'Toque no botão CAMPAINHA e permita a câmera',
+      'poster.step3': 'Aguarde olhando para a tela',
       'poster.btnDownload': 'Baixar Cartaz',
+
+      'help.btnOpen': '❓ Como funciona? (Guia rápido)',
+      'help.modalTitle': 'Como funciona?',
+      'help.intro': 'Em 3 passos simples seu porteiro inteligente já funciona:',
+      'help.step1Title': 'Cole o QR na sua porta',
+      'help.step1Text': 'Toque em "Criar / Imprimir Cartaz QR", digite seu endereço, imprima e cole do lado de fora.',
+      'help.step2Title': 'Ative seu celular',
+      'help.step2Text': 'Toque em "Ativar Sistema e Som" para receber chamadas (e ative os alertas em 2º plano para tocar com a tela bloqueada).',
+      'help.step3Title': 'Atenda sem ser visto',
+      'help.step3Text': 'Quando tocarem, você verá ao vivo quem é. Segure o microfone para falar ou toque em uma resposta rápida.',
+      'help.btnGotIt': 'Entendi, começar!',
       'poster.btnPrint': 'Imprimir',
       'poster.btnCopyUrl': 'Copiar link do QR',
       'poster.qrOffline': 'Conecte-se à internet para gerar o QR',
@@ -643,9 +800,9 @@ const I18n = (() => {
       'share.whatsappMsg': 'Conheça este Porteiro Inteligente com QR Code para sua casa! É grátis, funciona no celular e cria seu próprio cartaz QR privado. Abra e instale aqui: {{url}}',
 
       'history.title': 'Histórico de Visitas',
-      'history.noticeBasic': 'Plano atual: Básico (sem captura automática). Ative FOTO2026, VIDEO2026 ou FULL2026 em "Plano do Serviço".',
+      'history.noticeBasic': 'Plano atual: Básico (sem captura automática). Contrate Intermediário ou Premium em "Plano do Serviço".',
       'history.noticeActive': 'Plano ativo: {{plan}} — as capturas são salvas automaticamente neste dispositivo.',
-      'history.empty': 'Ainda não há visitas registradas. Com Plano Foto, Vídeo ou Full, as visitas serão salvas aqui automaticamente.',
+      'history.empty': 'Ainda não há visitas registradas. Com Plano Intermediário ou Premium, as visitas serão salvas aqui automaticamente.',
       'history.btnClearAll': 'Limpar todo o histórico',
       'history.confirmClear': 'Deseja excluir todas as fotos e vídeos do Histórico de Visitas?',
       'history.tagPhoto': 'FOTO',
@@ -685,7 +842,7 @@ const I18n = (() => {
       'delivery.premiumBadge': 'EXCLUSIVO PREMIUM',
       'delivery.panelTitle': '📦 Entrega Programada (Encomendas)',
       'delivery.activePill': 'ATIVA',
-      'delivery.lockedMsg': 'Ative um código Premium (Plano Foto, Vídeo ou Full) para configurar entregas programadas e exibir o código automaticamente ao entregador.',
+      'delivery.lockedMsg': 'Disponível exclusivamente no Plano Premium. Contrate o Plano Premium acima para exibir seu código automaticamente ao entregador.',
       'delivery.toggleLabel': 'Estou esperando uma encomenda',
       'delivery.courierLabel': 'Transportadora',
       'delivery.codeLabel': 'Código de entrega / PIN ou Nº de rastreio',
@@ -1042,106 +1199,250 @@ async function sendNtfyDoorbellAlert(topicId, addressLine, isTest, courierName) 
 }
 
 /* ==========================================================================
-   SISTEMA DE PLANES COMERCIALES ACTIVABLES POR CÓDIGO (localStorage)
+   COTIZACIÓN OFICIAL BCRA (dolarapi.com) Y PRECIOS EDITABLES EN USD
+   ========================================================================== */
+const PricingHelper = (() => {
+  const DOLAR_API_URL = 'https://dolarapi.com/v1/dolares/oficial';
+  const DEFAULT_PRICES = { intermedio: 5, premium: 10 };
+  const FALLBACK_RATE = 1650;
+
+  let currentRate = FALLBACK_RATE;
+  let rateIsLive = false;
+
+  function getUsdPrices() {
+    try {
+      const saved = localStorage.getItem(PRICES_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const intermedio = Number(parsed.intermedio);
+        const premium = Number(parsed.premium);
+        return {
+          intermedio: Number.isFinite(intermedio) && intermedio > 0 ? intermedio : DEFAULT_PRICES.intermedio,
+          premium: Number.isFinite(premium) && premium > 0 ? premium : DEFAULT_PRICES.premium
+        };
+      }
+    } catch (_) {}
+    return { ...DEFAULT_PRICES };
+  }
+
+  function saveUsdPrices(intermedioUsd, premiumUsd) {
+    const mid = Math.max(1, Number(intermedioUsd) || DEFAULT_PRICES.intermedio);
+    const pro = Math.max(1, Number(premiumUsd) || DEFAULT_PRICES.premium);
+    const payload = { intermedio: mid, premium: pro };
+    try {
+      localStorage.setItem(PRICES_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+    return payload;
+  }
+
+  async function fetchOfficialRate() {
+    try {
+      const res = await fetch(DOLAR_API_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const rate = Number(data && (data.venta || data.compra));
+      if (Number.isFinite(rate) && rate > 100) {
+        currentRate = rate;
+        rateIsLive = true;
+        return { rate: currentRate, isLive: true };
+      }
+    } catch (err) {
+      console.warn('Usando cotización oficial de respaldo:', err);
+    }
+    currentRate = FALLBACK_RATE;
+    rateIsLive = false;
+    return { rate: currentRate, isLive: false };
+  }
+
+  function formatUsdNumber(value) {
+    return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.00$/, '');
+  }
+
+  function formatArsNumber(value) {
+    return Math.round(value).toLocaleString('es-AR');
+  }
+
+  function formatPlanPrice(planId, lang) {
+    const activeLang = lang || I18n.lang;
+    if (planId === 'basic') {
+      return I18n.t('plans.freePrice');
+    }
+
+    const prices = getUsdPrices();
+    const usd = planId === 'premium' ? prices.premium : prices.intermedio;
+    const usdStr = formatUsdNumber(usd);
+
+    if (activeLang === 'es') {
+      const ars = formatArsNumber(usd * currentRate);
+      return `$ ${ars} ARS / mes (US$ ${usdStr})`;
+    }
+    if (activeLang === 'pt') {
+      return `US$ ${usdStr} / mês`;
+    }
+    return `US$ ${usdStr} / mo`;
+  }
+
+  return {
+    getUsdPrices,
+    saveUsdPrices,
+    fetchOfficialRate,
+    formatPlanPrice,
+    formatArsNumber,
+    get rate() {
+      return currentRate;
+    },
+    get isLive() {
+      return rateIsLive;
+    }
+  };
+})();
+
+/* ==========================================================================
+   SISTEMA DE PLANES Y LICENCIAS ÚNICAS VINCULADAS AL ID DE CASA
    ========================================================================== */
 const PlanHelper = (() => {
+  const LICENSE_SECRET = 'PVQR-BCRA-SECRET-9472';
+  const ADMIN_MASTER_PASS = 'admin1234';
+
   const PLAN_META = {
     basic: {
       id: 'basic',
       nameKey: 'plans.basicName',
       pillKey: 'plans.basicPill',
-      descKey: 'plans.basicDesc',
       pillClass: 'plan-basic',
       photo: false,
-      video: false
+      video: false,
+      delivery: false,
+      retentionDays: 0
     },
-    photo: {
-      id: 'photo',
-      nameKey: 'plans.photoName',
-      pillKey: 'plans.photoPill',
-      descKey: 'plans.photoDesc',
-      pillClass: 'plan-photo',
+    intermedio: {
+      id: 'intermedio',
+      nameKey: 'plans.intermedioName',
+      pillKey: 'plans.intermedioPill',
+      pillClass: 'plan-intermedio',
       photo: true,
-      video: false
+      video: false,
+      delivery: false,
+      retentionDays: 30
     },
-    video: {
-      id: 'video',
-      nameKey: 'plans.videoName',
-      pillKey: 'plans.videoPill',
-      descKey: 'plans.videoDesc',
-      pillClass: 'plan-video',
-      photo: false,
-      video: true
-    },
-    full: {
-      id: 'full',
-      nameKey: 'plans.fullName',
-      pillKey: 'plans.fullPill',
-      descKey: 'plans.fullDesc',
-      pillClass: 'plan-full',
+    premium: {
+      id: 'premium',
+      nameKey: 'plans.premiumName',
+      pillKey: 'plans.premiumPill',
+      pillClass: 'plan-premium',
       photo: true,
-      video: true
+      video: true,
+      delivery: true,
+      retentionDays: 365
     }
   };
 
-  const ACTIVATION_CODES = {
-    FOTO2026: 'photo',
-    PHOTO2026: 'photo',
-    VIDEO2026: 'video',
-    FULL2026: 'full',
-    BASICO: 'basic',
-    BASIC: 'basic'
-  };
+  function hashFnv1a(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function generateLicenseKey(houseId, planId) {
+    const cleanId = String(houseId || '').trim().toLowerCase();
+    const cleanPlan = planId === 'premium' ? 'premium' : 'intermedio';
+    if (!cleanId) return '';
+
+    const part1Hash = hashFnv1a(`${LICENSE_SECRET}|${cleanId}|${cleanPlan}`, 0x811c9dc5);
+    const part2Hash = hashFnv1a(`${cleanPlan}#${cleanId}#${LICENSE_SECRET}#V2`, 0x9e3779b1);
+
+    const seg1 = (part1Hash % 1679616).toString(36).toUpperCase().padStart(4, '0');
+    const seg2 = (part2Hash % 1679616).toString(36).toUpperCase().padStart(4, '0');
+    const prefix = cleanPlan === 'premium' ? 'PRM' : 'INT';
+    return `${prefix}-${seg1}-${seg2}`;
+  }
+
+  function mapLegacyPlanId(saved) {
+    if (saved === 'photo') return 'intermedio';
+    if (saved === 'video' || saved === 'full') return 'premium';
+    if (PLAN_META[saved]) return saved;
+    return 'basic';
+  }
 
   function resolvePlan(id) {
-    const meta = PLAN_META[id] || PLAN_META.basic;
+    const meta = PLAN_META[mapLegacyPlanId(id)] || PLAN_META.basic;
     return {
       id: meta.id,
       name: I18n.t(meta.nameKey),
       pill: I18n.t(meta.pillKey),
-      desc: I18n.t(meta.descKey),
       pillClass: meta.pillClass,
       photo: meta.photo,
-      video: meta.video
+      video: meta.video,
+      delivery: meta.delivery,
+      retentionDays: meta.retentionDays
     };
   }
 
   function getCurrentPlan() {
     try {
       const saved = localStorage.getItem(PLAN_STORAGE_KEY);
-      if (saved && PLAN_META[saved]) {
+      if (saved) {
         return resolvePlan(saved);
       }
     } catch (_) {}
     return resolvePlan('basic');
   }
 
-  function activateByCode(rawCode) {
-    const normalized = String(rawCode || '').trim().toUpperCase();
-    if (!normalized) {
-      return { ok: false, message: I18n.t('plans.errEmpty') };
-    }
-
-    const planId = ACTIVATION_CODES[normalized];
-    if (!planId || !PLAN_META[planId]) {
-      return { ok: false, message: I18n.t('plans.errInvalid') };
-    }
-
+  function setPlan(planId) {
+    const normalized = mapLegacyPlanId(planId);
     try {
-      localStorage.setItem(PLAN_STORAGE_KEY, planId);
+      localStorage.setItem(PLAN_STORAGE_KEY, normalized);
     } catch (_) {}
+    return resolvePlan(normalized);
+  }
 
-    const plan = resolvePlan(planId);
+  function verifyAndActivateLicense(rawKey, houseId) {
+    const key = String(rawKey || '').trim().toUpperCase();
+    const cleanId = String(houseId || '').trim();
+    if (!key) {
+      return { ok: false, message: I18n.t('license.errEmpty') };
+    }
+
+    const expectedPremium = generateLicenseKey(cleanId, 'premium');
+    const expectedIntermedio = generateLicenseKey(cleanId, 'intermedio');
+
+    if (key === expectedPremium) {
+      const plan = setPlan('premium');
+      return {
+        ok: true,
+        plan,
+        message: I18n.t('license.activatedOk', { plan: plan.name })
+      };
+    }
+
+    if (key === expectedIntermedio) {
+      const plan = setPlan('intermedio');
+      return {
+        ok: true,
+        plan,
+        message: I18n.t('license.activatedOk', { plan: plan.name })
+      };
+    }
+
     return {
-      ok: true,
-      plan,
-      message: I18n.t('plans.activatedOk', { plan: plan.name })
+      ok: false,
+      message: I18n.t('license.errInvalid', { id: cleanId })
     };
+  }
+
+  function checkAdminPassword(pass) {
+    return String(pass || '').trim() === ADMIN_MASTER_PASS;
   }
 
   return {
     getCurrentPlan,
-    activateByCode
+    setPlan,
+    generateLicenseKey,
+    verifyAndActivateLicense,
+    checkAdminPassword
   };
 })();
 
@@ -1218,7 +1519,7 @@ const DeliveryHelper = (() => {
   }
 
   function isPremiumActive() {
-    return PlanHelper.getCurrentPlan().id !== 'basic';
+    return PlanHelper.getCurrentPlan().id === 'premium';
   }
 
   function getActivePayload() {
@@ -1662,21 +1963,39 @@ function downloadPosterPng(addr, doorUrl) {
   drawFittedText(ctx, I18n.t('poster.cta'), W / 2, footerTop + 68, W - 160, 36, 24, '900');
 
   const steps = [
-    I18n.t('poster.step1Plain'),
-    I18n.t('poster.step2Plain'),
-    I18n.t('poster.step3Plain')
+    I18n.t('poster.step1'),
+    I18n.t('poster.step2'),
+    I18n.t('poster.step3')
   ];
-  ctx.fillStyle = '#334155';
-  ctx.textAlign = 'left';
-  const stepX = pad + 84;
+  const circleX = pad + 102;
+  const textX = pad + 150;
+  const maxStepW = W - pad * 2 - 200;
+
   steps.forEach((line, idx) => {
-    let fontSize = 31;
-    while (fontSize > 22) {
-      ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
-      if (ctx.measureText(line).width <= W - pad * 2 - 150) break;
+    const rowY = footerTop + 148 + idx * 70;
+
+    // Círculo azul numerado grande (1, 2, 3)
+    ctx.beginPath();
+    ctx.arc(circleX, rowY, 26, 0, Math.PI * 2);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(String(idx + 1), circleX, rowY + 1);
+
+    // Texto grande y en negrita legible desde lejos
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'left';
+    let fontSize = 36;
+    while (fontSize > 24) {
+      ctx.font = `800 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      if (ctx.measureText(line).width <= maxStepW) break;
       fontSize -= 2;
     }
-    ctx.fillText(line, stepX, footerTop + 148 + idx * 62);
+    ctx.fillText(line, textX, rowY + 2);
   });
 
   ctx.restore();
@@ -2228,14 +2547,52 @@ function initOwnerPage() {
   const historyEmptyState = document.getElementById('history-empty-state');
   const btnClearHistory = document.getElementById('btn-clear-history');
 
-  const planCurrentName = document.getElementById('plan-current-name');
+  const ownerPanelTitle = document.getElementById('owner-panel-title');
+  const btnOpenHelpGuide = document.getElementById('btn-open-help-guide');
+  const helpGuideModal = document.getElementById('help-guide-modal');
+  const btnCloseHelpModal = document.getElementById('btn-close-help-modal');
+  const btnHelpGotIt = document.getElementById('btn-help-got-it');
+  const btnCheckUpdates = document.getElementById('btn-check-updates');
   const planStatusPill = document.getElementById('plan-status-pill');
-  const planCurrentDesc = document.getElementById('plan-current-desc');
-  const featPhotoBadge = document.getElementById('feat-photo-badge');
-  const featVideoBadge = document.getElementById('feat-video-badge');
-  const planActivationForm = document.getElementById('plan-activation-form');
-  const planCodeInput = document.getElementById('plan-code-input');
-  const planFeedback = document.getElementById('plan-feedback');
+  const plansRateNote = document.getElementById('plans-rate-note');
+  const tierCardBasic = document.getElementById('tier-card-basic');
+  const tierCardIntermedio = document.getElementById('tier-card-intermedio');
+  const tierCardPremium = document.getElementById('tier-card-premium');
+  const tierPriceBasic = document.getElementById('tier-price-basic');
+  const tierPriceIntermedio = document.getElementById('tier-price-intermedio');
+  const tierPricePremium = document.getElementById('tier-price-premium');
+  const btnPlanBasic = document.getElementById('btn-plan-basic');
+  const btnPlanIntermedio = document.getElementById('btn-plan-intermedio');
+  const btnPlanPremium = document.getElementById('btn-plan-premium');
+
+  const licenseModal = document.getElementById('license-modal');
+  const btnCloseLicenseModal = document.getElementById('btn-close-license-modal');
+  const licensePlanName = document.getElementById('license-plan-name');
+  const licenseAmountValue = document.getElementById('license-amount-value');
+  const licenseHouseId = document.getElementById('license-house-id');
+  const btnRequestLicenseWa = document.getElementById('btn-request-license-wa');
+  const licenseActivateForm = document.getElementById('license-activate-form');
+  const licenseKeyInput = document.getElementById('license-key-input');
+  const licenseFeedback = document.getElementById('license-feedback');
+
+  const adminModal = document.getElementById('admin-modal');
+  const btnCloseAdminModal = document.getElementById('btn-close-admin-modal');
+  const adminAuthForm = document.getElementById('admin-auth-form');
+  const adminPassInput = document.getElementById('admin-pass-input');
+  const adminAuthError = document.getElementById('admin-auth-error');
+  const adminToolsPanel = document.getElementById('admin-tools-panel');
+  const adminClientIdInput = document.getElementById('admin-client-id');
+  const adminClientPlanSelect = document.getElementById('admin-client-plan');
+  const btnAdminGenerate = document.getElementById('btn-admin-generate');
+  const adminGeneratedBox = document.getElementById('admin-generated-box');
+  const adminGeneratedKey = document.getElementById('admin-generated-key');
+  const btnAdminCopyKey = document.getElementById('btn-admin-copy-key');
+  const btnAdminSendWa = document.getElementById('btn-admin-send-wa');
+  const adminPricesForm = document.getElementById('admin-prices-form');
+  const adminRateInfo = document.getElementById('admin-rate-info');
+  const adminPriceIntermedio = document.getElementById('admin-price-intermedio');
+  const adminPricePremium = document.getElementById('admin-price-premium');
+  const adminPricesFeedback = document.getElementById('admin-prices-feedback');
 
   const deliveryCard = document.getElementById('delivery-card');
   const deliveryLockedMsg = document.getElementById('delivery-locked-msg');
@@ -2306,6 +2663,9 @@ function initOwnerPage() {
   let currentCallLabelKey = 'call.visitorAtDoor';
   let currentCallCourierName = '';
   let currentOwnerErrorKey = '';
+  let pendingLicensePlanId = 'premium';
+  let adminAuthenticated = false;
+  let lastGeneratedLicense = null;
 
   function renderOwnerDynamicTexts() {
     document.title = I18n.t('page.ownerTitle');
@@ -2320,6 +2680,12 @@ function initOwnerPage() {
     }
     refreshPlanUI();
     refreshDeliveryUI();
+    if (licenseModal && !licenseModal.classList.contains('hidden')) {
+      renderLicenseModalContent();
+    }
+    if (adminModal && !adminModal.classList.contains('hidden')) {
+      refreshAdminRateInfo();
+    }
     if (!qrModal.classList.contains('hidden')) {
       updateQrPoster();
     }
@@ -2436,24 +2802,43 @@ function initOwnerPage() {
   }
 
   // ========================================================================
-  // GESTIÓN DE PLANES E HISTORIAL DE VISITAS (INDEXEDDB + CAPTURA AUTO)
+  // GESTIÓN DE PLANES (3 TARJETAS + BCRA), LICENCIAS ÚNICAS E HISTORIAL
   // ========================================================================
   function refreshPlanUI() {
     const plan = PlanHelper.getCurrentPlan();
-    planCurrentName.textContent = plan.name;
     planStatusPill.textContent = plan.pill;
     planStatusPill.className = `plan-status-pill ${plan.pillClass}`;
-    planCurrentDesc.textContent = plan.desc;
 
-    featPhotoBadge.classList.toggle('active', plan.photo);
-    featPhotoBadge.textContent = plan.photo
-      ? I18n.t('plans.featPhotoActive')
-      : I18n.t('plans.featPhoto');
+    // Precios en vivo según idioma y cotización oficial BCRA
+    tierPriceBasic.textContent = PricingHelper.formatPlanPrice('basic', I18n.lang);
+    tierPriceIntermedio.textContent = PricingHelper.formatPlanPrice('intermedio', I18n.lang);
+    tierPricePremium.textContent = PricingHelper.formatPlanPrice('premium', I18n.lang);
 
-    featVideoBadge.classList.toggle('active', plan.video);
-    featVideoBadge.textContent = plan.video
-      ? I18n.t('plans.featVideoActive')
-      : I18n.t('plans.featVideo');
+    if (plansRateNote) {
+      if (I18n.lang === 'es') {
+        const rateStr = PricingHelper.formatArsNumber(PricingHelper.rate);
+        plansRateNote.textContent = PricingHelper.isLive
+          ? I18n.t('plans.rateLiveNote', { rate: rateStr })
+          : I18n.t('plans.rateFallbackNote', { rate: rateStr });
+        showElement(plansRateNote);
+      } else {
+        hideElement(plansRateNote);
+      }
+    }
+
+    // Marcar tarjeta activa y estado de botones
+    tierCardBasic.classList.toggle('is-current-plan', plan.id === 'basic');
+    tierCardIntermedio.classList.toggle('is-current-plan', plan.id === 'intermedio');
+    tierCardPremium.classList.toggle('is-current-plan', plan.id === 'premium');
+
+    btnPlanBasic.textContent = plan.id === 'basic' ? I18n.t('plans.btnActive') : I18n.t('plans.btnSelectBasic');
+    btnPlanBasic.disabled = plan.id === 'basic';
+
+    btnPlanIntermedio.textContent = plan.id === 'intermedio' ? I18n.t('plans.btnActive') : I18n.t('plans.btnBuyIntermedio');
+    btnPlanIntermedio.disabled = plan.id === 'intermedio';
+
+    btnPlanPremium.textContent = plan.id === 'premium' ? I18n.t('plans.btnActive') : I18n.t('plans.btnBuyPremium');
+    btnPlanPremium.disabled = plan.id === 'premium';
 
     if (historyPlanNotice) {
       historyPlanNotice.textContent =
@@ -2463,9 +2848,67 @@ function initOwnerPage() {
     }
   }
 
+  function renderLicenseModalContent() {
+    const planLabel = pendingLicensePlanId === 'premium'
+      ? I18n.t('plans.premiumName')
+      : I18n.t('plans.intermedioName');
+    const formattedPrice = PricingHelper.formatPlanPrice(pendingLicensePlanId, I18n.lang);
+
+    licensePlanName.textContent = planLabel;
+    licenseAmountValue.textContent = formattedPrice;
+    licenseHouseId.textContent = ownerPeerId;
+  }
+
+  function openLicenseModal(planId) {
+    pendingLicensePlanId = planId === 'premium' ? 'premium' : 'intermedio';
+    licenseKeyInput.value = '';
+    hideElement(licenseFeedback);
+    renderLicenseModalContent();
+    showElement(licenseModal);
+  }
+
+  function closeLicenseModal() {
+    hideElement(licenseModal);
+  }
+
+  function refreshAdminRateInfo() {
+    if (!adminRateInfo) return;
+    const rateStr = PricingHelper.formatArsNumber(PricingHelper.rate);
+    adminRateInfo.textContent = PricingHelper.isLive
+      ? I18n.t('plans.rateLiveNote', { rate: rateStr })
+      : I18n.t('plans.rateFallbackNote', { rate: rateStr });
+  }
+
+  function openAdminModal() {
+    hideElement(adminAuthError);
+    hideElement(adminPricesFeedback);
+    adminPassInput.value = '';
+
+    const prices = PricingHelper.getUsdPrices();
+    adminPriceIntermedio.value = prices.intermedio;
+    adminPricePremium.value = prices.premium;
+    refreshAdminRateInfo();
+
+    if (adminAuthenticated) {
+      hideElement(adminAuthForm);
+      showElement(adminToolsPanel);
+    } else {
+      showElement(adminAuthForm);
+      hideElement(adminToolsPanel);
+    }
+    showElement(adminModal);
+  }
+
+  function closeAdminModal() {
+    hideElement(adminModal);
+  }
+
   async function refreshHistoryCount() {
     try {
-      const visits = await VisitHistoryDB.getAllVisits();
+      const allVisits = await VisitHistoryDB.getAllVisits();
+      const plan = PlanHelper.getCurrentPlan();
+      const cutoff = plan.id === 'intermedio' ? Date.now() - 30 * 24 * 60 * 60 * 1000 : 0;
+      const visits = cutoff ? allVisits.filter((v) => (v.timestamp || 0) >= cutoff) : allVisits;
       historyCountBadges.forEach((badge) => {
         badge.textContent = String(visits.length);
       });
@@ -3349,23 +3792,185 @@ function initOwnerPage() {
   btnShareAppSetup.addEventListener('click', shareAppOnWhatsApp);
   btnShareAppStandby.addEventListener('click', shareAppOnWhatsApp);
 
-  // Plan del Servicio e Historial de Visitas
-  if (planActivationForm) {
-    planActivationForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const result = PlanHelper.activateByCode(planCodeInput.value);
-      planFeedback.textContent = result.message;
-      planFeedback.className = `plan-feedback ${result.ok ? 'ok' : 'err'}`;
-      showElement(planFeedback);
+  // ========================================================================
+  // EVENTOS DE 3 TARJETAS DE PLANES, LICENCIA ÚNICA Y MODO ADMINISTRADOR
+  // ========================================================================
+  btnPlanBasic.addEventListener('click', () => {
+    PlanHelper.setPlan('basic');
+    refreshPlanUI();
+    refreshDeliveryUI();
+    SoundEngine.vibratePattern(30);
+  });
 
-      if (result.ok) {
-        planCodeInput.value = '';
-        refreshPlanUI();
-        refreshDeliveryUI();
-        SoundEngine.vibratePattern([60, 40, 60]);
+  btnPlanIntermedio.addEventListener('click', () => openLicenseModal('intermedio'));
+  btnPlanPremium.addEventListener('click', () => openLicenseModal('premium'));
+  btnCloseLicenseModal.addEventListener('click', closeLicenseModal);
+
+  btnRequestLicenseWa.addEventListener('click', () => {
+    const planLabel = pendingLicensePlanId === 'premium'
+      ? I18n.t('plans.premiumName')
+      : I18n.t('plans.intermedioName');
+    const formattedPrice = PricingHelper.formatPlanPrice(pendingLicensePlanId, I18n.lang);
+    const msg = I18n.t('license.waRequestMsg', {
+      plan: planLabel,
+      id: ownerPeerId,
+      price: formattedPrice
+    });
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!popup) window.location.href = waUrl;
+  });
+
+  licenseActivateForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const result = PlanHelper.verifyAndActivateLicense(licenseKeyInput.value, ownerPeerId);
+    licenseFeedback.textContent = result.message;
+    licenseFeedback.className = `plan-feedback ${result.ok ? 'ok' : 'err'}`;
+    showElement(licenseFeedback);
+
+    if (result.ok) {
+      licenseKeyInput.value = '';
+      refreshPlanUI();
+      refreshDeliveryUI();
+      refreshHistoryCount();
+      SoundEngine.vibratePattern([60, 40, 60]);
+      window.setTimeout(() => {
+        closeLicenseModal();
+      }, 1100);
+    }
+  });
+
+  // Activador secreto: 5 toques seguidos en "Panel del Dueño" o ?admin=1
+  let adminTapCount = 0;
+  let adminTapTimer = null;
+  if (ownerPanelTitle) {
+    ownerPanelTitle.addEventListener('click', () => {
+      adminTapCount += 1;
+      if (adminTapTimer) clearTimeout(adminTapTimer);
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        openAdminModal();
+      } else {
+        adminTapTimer = window.setTimeout(() => {
+          adminTapCount = 0;
+        }, 2200);
       }
     });
   }
+
+  if (ownerUrlParams.get('admin') === '1') {
+    openAdminModal();
+  }
+
+  btnCloseAdminModal.addEventListener('click', closeAdminModal);
+
+  adminAuthForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (PlanHelper.checkAdminPassword(adminPassInput.value)) {
+      adminAuthenticated = true;
+      hideElement(adminAuthError);
+      hideElement(adminAuthForm);
+      showElement(adminToolsPanel);
+      if (!adminClientIdInput.value.trim()) {
+        adminClientIdInput.value = ownerPeerId;
+      }
+    } else {
+      adminAuthError.textContent = I18n.t('admin.errWrongPass');
+      showElement(adminAuthError);
+    }
+  });
+
+  btnAdminGenerate.addEventListener('click', () => {
+    const clientId = String(adminClientIdInput.value || '').trim();
+    if (!clientId || clientId.length < 4) {
+      adminGeneratedKey.textContent = I18n.t('admin.errClientId');
+      showElement(adminGeneratedBox);
+      lastGeneratedLicense = null;
+      return;
+    }
+
+    const planId = adminClientPlanSelect.value === 'premium' ? 'premium' : 'intermedio';
+    const key = PlanHelper.generateLicenseKey(clientId, planId);
+    lastGeneratedLicense = { clientId, planId, key };
+    adminGeneratedKey.textContent = key;
+    showElement(adminGeneratedBox);
+    SoundEngine.vibratePattern(35);
+  });
+
+  btnAdminCopyKey.addEventListener('click', async () => {
+    if (!lastGeneratedLicense) return;
+    try {
+      await navigator.clipboard.writeText(lastGeneratedLicense.key);
+      btnAdminCopyKey.textContent = I18n.t('admin.copiedKey');
+      window.setTimeout(() => {
+        btnAdminCopyKey.textContent = I18n.t('admin.btnCopyKey');
+      }, 2000);
+    } catch (_) {
+      window.prompt(I18n.t('admin.generatedLabel'), lastGeneratedLicense.key);
+    }
+  });
+
+  btnAdminSendWa.addEventListener('click', () => {
+    if (!lastGeneratedLicense) return;
+    const planLabel = lastGeneratedLicense.planId === 'premium'
+      ? I18n.t('plans.premiumName')
+      : I18n.t('plans.intermedioName');
+    const msg = I18n.t('admin.waSendKeyMsg', {
+      plan: planLabel,
+      id: lastGeneratedLicense.clientId,
+      key: lastGeneratedLicense.key
+    });
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if (!popup) window.location.href = waUrl;
+  });
+
+  adminPricesForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    PricingHelper.saveUsdPrices(adminPriceIntermedio.value, adminPricePremium.value);
+    refreshPlanUI();
+    adminPricesFeedback.textContent = I18n.t('admin.pricesSaved');
+    showElement(adminPricesFeedback);
+    window.setTimeout(() => hideElement(adminPricesFeedback), 2500);
+  });
+
+  // Modal Guía Rápida Visual ("¿Cómo funciona?")
+  if (btnOpenHelpGuide && helpGuideModal) {
+    const closeHelp = () => hideElement(helpGuideModal);
+    btnOpenHelpGuide.addEventListener('click', () => showElement(helpGuideModal));
+    if (btnCloseHelpModal) btnCloseHelpModal.addEventListener('click', closeHelp);
+    if (btnHelpGotIt) btnHelpGotIt.addEventListener('click', closeHelp);
+  }
+
+  // Botón al pie: Buscar actualizaciones (limpia caché del SW y recarga)
+  if (btnCheckUpdates) {
+    btnCheckUpdates.addEventListener('click', async () => {
+      btnCheckUpdates.disabled = true;
+      btnCheckUpdates.textContent = I18n.t('owner.checkingUpdates');
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch (err) {
+        console.warn('Error al limpiar caché para actualizar:', err);
+      }
+      window.location.reload();
+    });
+  }
+
+  // Consultar cotización oficial del dólar BCRA al iniciar (con respaldo 1650)
+  PricingHelper.fetchOfficialRate().then(() => {
+    refreshPlanUI();
+    refreshAdminRateInfo();
+    if (licenseModal && !licenseModal.classList.contains('hidden')) {
+      renderLicenseModalContent();
+    }
+  });
 
   // Eventos de Entrega Programada (Paquetería Premium)
   if (deliveryToggle) {

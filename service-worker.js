@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portero-qr-v7';
+const CACHE_NAME = 'portero-qr-v9';
 const APP_SHELL = [
   './',
   './index.html',

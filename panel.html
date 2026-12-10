@@ -28,10 +28,13 @@
         <span id="owner-status-dot" class="status-dot"></span>
         <span id="owner-status-text" data-i18n="owner.statusIdle">Sistema en espera</span>
       </div>
-      <h1 class="app-title" data-i18n="owner.title">Panel del Dueño</h1>
+      <h1 id="owner-panel-title" class="app-title" data-i18n="owner.title">Panel del Dueño</h1>
       <p class="app-subtitle" data-i18n="owner.subtitle">
         Portero visor unidireccional. Vos ves al visitante, pero nunca se comparte tu cámara.
       </p>
+      <button id="btn-open-help-guide" class="btn-help-quick no-print" type="button" data-i18n="help.btnOpen">
+        ❓ ¿Cómo funciona? (Guía rápida)
+      </button>
     </header>
 
     <section class="center-stage">
@@ -138,39 +141,72 @@
         </button>
       </section>
 
-      <!-- Sección Plan del Servicio (Activación por código en localStorage) -->
-      <section class="plan-card" aria-label="Plan del Servicio">
-        <div class="plan-card-header">
+      <!-- Sección Plan del Servicio: 3 Tarjetas Comerciales + Cotización BCRA -->
+      <section class="plans-section" aria-label="Plan del Servicio">
+        <div class="plans-section-header">
           <div>
             <span class="plan-kicker" data-i18n="plans.kicker">PLAN DEL SERVICIO</span>
-            <h3 id="plan-current-name" class="plan-current-name">Plan Básico</h3>
+            <h3 class="plans-section-title" data-i18n="plans.chooseTitle">Elegí tu plan</h3>
           </div>
           <span id="plan-status-pill" class="plan-status-pill plan-basic">BÁSICO</span>
         </div>
 
-        <p id="plan-current-desc" class="plan-current-desc">
-          Video en vivo, walkie-talkie y respuestas rápidas. Activá un código Premium para guardar fotos o videos automáticos de cada visita.
-        </p>
+        <p id="plans-rate-note" class="plans-rate-note hidden"></p>
 
-        <div class="plan-features-row">
-          <span id="feat-photo-badge" class="feature-chip">Foto automática (2s)</span>
-          <span id="feat-video-badge" class="feature-chip">Video automático (8s)</span>
+        <div class="plan-tiers-grid">
+          <!-- Tarjeta 1: Básico -->
+          <article id="tier-card-basic" class="tier-card" data-plan="basic">
+            <div class="tier-top">
+              <h4 class="tier-name" data-i18n="plans.basicName">Básico</h4>
+              <span class="tier-badge tier-badge-free" data-i18n="plans.freeLabel">Gratis</span>
+            </div>
+            <div class="tier-price" id="tier-price-basic">$ 0</div>
+            <ul class="tier-features">
+              <li data-i18n="plans.basicFeat1">Timbre en vivo con alerta sonora</li>
+              <li data-i18n="plans.basicFeat2">Video unidireccional (sin mostrar tu cámara)</li>
+              <li data-i18n="plans.basicFeat3">Walkie-talkie y respuestas rápidas</li>
+            </ul>
+            <button id="btn-plan-basic" class="btn btn-secondary btn-sm tier-btn" type="button" data-i18n="plans.btnActive">
+              Activo
+            </button>
+          </article>
+
+          <!-- Tarjeta 2: Intermedio -->
+          <article id="tier-card-intermedio" class="tier-card tier-intermedio" data-plan="intermedio">
+            <div class="tier-top">
+              <h4 class="tier-name" data-i18n="plans.intermedioName">Intermedio</h4>
+              <span class="tier-badge tier-badge-mid" data-i18n="plans.midBadge">FOTO AUTO</span>
+            </div>
+            <div class="tier-price" id="tier-price-intermedio">US$ 5 / mes</div>
+            <ul class="tier-features">
+              <li data-i18n="plans.intermedioFeat1">Todo lo del Plan Básico</li>
+              <li data-i18n="plans.intermedioFeat2">Foto automática JPEG a los 2 segundos</li>
+              <li data-i18n="plans.intermedioFeat3">Historial de visitas por 30 días</li>
+            </ul>
+            <button id="btn-plan-intermedio" class="btn btn-primary btn-sm tier-btn" type="button" data-i18n="plans.btnBuyIntermedio">
+              Contratar Intermedio
+            </button>
+          </article>
+
+          <!-- Tarjeta 3: Premium (MÁS ELEGIDO) -->
+          <article id="tier-card-premium" class="tier-card tier-premium" data-plan="premium">
+            <div class="tier-popular-ribbon" data-i18n="plans.mostPopular">MÁS ELEGIDO</div>
+            <div class="tier-top">
+              <h4 class="tier-name" data-i18n="plans.premiumName">Premium</h4>
+              <span class="tier-badge tier-badge-pro" data-i18n="plans.proBadge">FULL</span>
+            </div>
+            <div class="tier-price" id="tier-price-premium">US$ 10 / mes</div>
+            <ul class="tier-features">
+              <li data-i18n="plans.premiumFeat1">Todo lo del Plan Intermedio</li>
+              <li data-i18n="plans.premiumFeat2">Video automático de 8 segundos por visita</li>
+              <li data-i18n="plans.premiumFeat3">Descarga y compartir por WhatsApp</li>
+              <li data-i18n="plans.premiumFeat4">Desbloqueo exclusivo de Entrega Programada (Paquetería)</li>
+            </ul>
+            <button id="btn-plan-premium" class="btn btn-success btn-sm tier-btn" type="button" data-i18n="plans.btnBuyPremium">
+              Contratar Premium
+            </button>
+          </article>
         </div>
-
-        <form id="plan-activation-form" class="plan-code-form" autocomplete="off">
-          <input
-            id="plan-code-input"
-            type="text"
-            placeholder="Código (ej: FOTO2026, VIDEO2026, FULL2026)"
-            data-i18n-placeholder="plans.inputPlaceholder"
-            maxlength="24"
-          >
-          <button id="btn-activate-plan" class="btn-activate-code" type="submit" data-i18n="plans.btnActivate">
-            Activar
-          </button>
-        </form>
-
-        <p id="plan-feedback" class="plan-feedback hidden" role="status" aria-live="polite"></p>
       </section>
 
       <!-- Sección Entrega Programada / Paquetería (Exclusivo Plan Premium) -->
@@ -231,10 +267,67 @@
       </section>
     </section>
 
-    <footer class="info-footer" data-i18n="owner.footer">
-      Mantené esta app abierta para recibir alertas al instante. Podés instalarla desde el menú del navegador ("Agregar a pantalla de inicio").
+    <footer class="owner-footer-box">
+      <p class="info-footer" data-i18n="owner.footer">
+        Mantené esta app abierta para recibir alertas al instante. Podés instalarla desde el menú del navegador ("Agregar a pantalla de inicio").
+      </p>
+      <button id="btn-check-updates" class="btn btn-secondary btn-update-app" type="button" data-i18n="owner.btnCheckUpdates">
+        Buscar actualizaciones
+      </button>
     </footer>
   </main>
+
+  <!-- Modal Guía Rápida Visual ("A prueba de errores") -->
+  <section id="help-guide-modal" class="qr-modal no-print hidden" aria-label="Guía rápida">
+    <div class="qr-modal-inner">
+      <div class="qr-modal-header">
+        <h2 class="qr-modal-title" data-i18n="help.modalTitle">¿Cómo funciona?</h2>
+        <button id="btn-close-help-modal" class="btn-icon-close" type="button" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <p class="help-intro" data-i18n="help.intro">
+        En 3 pasos simples ya tenés tu portero visor funcionando:
+      </p>
+
+      <div class="help-cards-stack">
+        <article class="help-step-card">
+          <div class="help-step-emoji" aria-hidden="true">1️⃣</div>
+          <div class="help-step-body">
+            <h3 class="help-step-title" data-i18n="help.step1Title">Pegá el QR en tu puerta</h3>
+            <p class="help-step-text" data-i18n="help.step1Text">
+              Tocá "Crear Cartel QR", escribí tu dirección, imprimilo y pegalo afuera.
+            </p>
+          </div>
+        </article>
+
+        <article class="help-step-card">
+          <div class="help-step-emoji" aria-hidden="true">2️⃣</div>
+          <div class="help-step-body">
+            <h3 class="help-step-title" data-i18n="help.step2Title">Activá tu celular</h3>
+            <p class="help-step-text" data-i18n="help.step2Text">
+              Tocá "Activar Sistema y Sonido" para recibir llamados (y activá las alertas en 2° plano para que suene con la pantalla bloqueada).
+            </p>
+          </div>
+        </article>
+
+        <article class="help-step-card">
+          <div class="help-step-emoji" aria-hidden="true">3️⃣</div>
+          <div class="help-step-body">
+            <h3 class="help-step-title" data-i18n="help.step3Title">Atendé sin que te vean</h3>
+            <p class="help-step-text" data-i18n="help.step3Text">
+              Cuando toquen, vas a ver en vivo quién es. Mantené apretado el micrófono para hablar o tocá una respuesta rápida.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <button id="btn-help-got-it" class="btn btn-success btn-xl" type="button" data-i18n="help.btnGotIt">
+        Entendido, ¡empezar!
+      </button>
+    </div>
+  </section>
 
   <!-- Modal / Sección Generador de Cartel QR con Dirección -->
   <section id="qr-poster-modal" class="qr-modal hidden" aria-label="Generador de cartel QR">
@@ -299,10 +392,19 @@
 
         <div class="poster-instructions">
           <p class="poster-cta" data-i18n="poster.cta">ESCANEÁ EL CÓDIGO QR PARA TOCAR TIMBRE</p>
-          <ol class="poster-steps">
-            <li data-i18n="poster.step1">Apuntá la cámara de tu celular al código QR.</li>
-            <li data-i18n-html="poster.step2Html">Abrí el enlace y tocá <strong>«TOCAR TIMBRE»</strong>.</li>
-            <li data-i18n="poster.step3">Aceptá cámara y micrófono para avisar que llegaste.</li>
+          <ol class="poster-steps poster-steps-visual">
+            <li>
+              <span class="poster-step-num" aria-hidden="true">1</span>
+              <span data-i18n="poster.step1">Apuntá la cámara de tu celular al QR</span>
+            </li>
+            <li>
+              <span class="poster-step-num" aria-hidden="true">2</span>
+              <span data-i18n="poster.step2">Tocá el botón TIMBRE y aceptá el permiso de cámara</span>
+            </li>
+            <li>
+              <span class="poster-step-num" aria-hidden="true">3</span>
+              <span data-i18n="poster.step3">Aguardá mirando la pantalla</span>
+            </li>
           </ol>
         </div>
       </article>
@@ -369,6 +471,148 @@
       <button id="btn-clear-history" class="btn btn-danger btn-sm hidden" type="button" data-i18n="history.btnClearAll">
         Vaciar todo el historial
       </button>
+    </div>
+  </section>
+
+  <!-- Modal Contratación y Activación por Licencia Única -->
+  <section id="license-modal" class="qr-modal no-print hidden" aria-label="Activar Licencia">
+    <div class="qr-modal-inner">
+      <div class="qr-modal-header">
+        <h2 id="license-modal-title" class="qr-modal-title" data-i18n="license.modalTitle">Activar Licencia</h2>
+        <button id="btn-close-license-modal" class="btn-icon-close" type="button" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <div class="license-summary-card">
+        <div class="license-row">
+          <span class="license-label" data-i18n="license.selectedPlanLabel">Plan elegido</span>
+          <strong id="license-plan-name" class="license-value">-</strong>
+        </div>
+        <div class="license-row">
+          <span class="license-label" data-i18n="license.amountLabel">Monto a abonar</span>
+          <strong id="license-amount-value" class="license-value license-price-accent">-</strong>
+        </div>
+        <div class="license-row">
+          <span class="license-label" data-i18n="license.houseIdLabel">ID único de tu casa</span>
+          <strong id="license-house-id" class="license-value license-mono">timbre-...</strong>
+        </div>
+
+        <p class="license-note" data-i18n="license.bindingNote">
+          La clave de activación queda vinculada exclusivamente al ID único de esta casa y no funciona en otro teléfono.
+        </p>
+
+        <button id="btn-request-license-wa" class="btn btn-whatsapp" type="button" data-i18n="license.btnRequestWa">
+          Solicitar Clave por WhatsApp
+        </button>
+      </div>
+
+      <form id="license-activate-form" class="license-form" autocomplete="off">
+        <label class="form-field">
+          <span data-i18n="license.keyInputLabel">¿Ya recibiste tu clave? Pegala acá:</span>
+          <input
+            id="license-key-input"
+            type="text"
+            placeholder="Ej: PRM-XXXX-XXXX"
+            data-i18n-placeholder="license.keyPh"
+            maxlength="32"
+          >
+        </label>
+        <button id="btn-submit-license" class="btn btn-success" type="submit" data-i18n="license.btnActivate">
+          Activar Licencia
+        </button>
+        <p id="license-feedback" class="plan-feedback hidden" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Modal Modo Administrador Secreto (Generador de Licencias + Precios USD) -->
+  <section id="admin-modal" class="qr-modal no-print hidden" aria-label="Administrador">
+    <div class="qr-modal-inner">
+      <div class="qr-modal-header">
+        <h2 class="qr-modal-title" data-i18n="admin.modalTitle">Modo Administrador</h2>
+        <button id="btn-close-admin-modal" class="btn-icon-close" type="button" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <!-- Paso 1: Contraseña maestra -->
+      <form id="admin-auth-form" class="address-form" autocomplete="off">
+        <label class="form-field">
+          <span data-i18n="admin.passLabel">Contraseña maestra</span>
+          <input
+            id="admin-pass-input"
+            type="password"
+            placeholder="••••••••"
+            maxlength="32"
+          >
+        </label>
+        <button class="btn btn-primary btn-sm" type="submit" data-i18n="admin.btnEnter">
+          Ingresar
+        </button>
+        <p id="admin-auth-error" class="plan-feedback err hidden" role="alert"></p>
+      </form>
+
+      <!-- Paso 2: Herramienta oculta autenticada -->
+      <div id="admin-tools-panel" class="admin-tools-stack hidden">
+        <div class="address-form">
+          <h3 class="admin-section-title" data-i18n="admin.genTitle">Generador de Licencias Únicas</h3>
+
+          <label class="form-field">
+            <span data-i18n="admin.clientIdLabel">ID de casa del cliente</span>
+            <input
+              id="admin-client-id"
+              type="text"
+              placeholder="timbre-abc123"
+              maxlength="40"
+            >
+          </label>
+
+          <label class="form-field">
+            <span data-i18n="admin.clientPlanLabel">Plan a habilitar</span>
+            <select id="admin-client-plan" class="form-select">
+              <option value="intermedio" data-i18n="plans.intermedioName">Intermedio</option>
+              <option value="premium" data-i18n="plans.premiumName">Premium</option>
+            </select>
+          </label>
+
+          <button id="btn-admin-generate" class="btn btn-success btn-sm" type="button" data-i18n="admin.btnGenerate">
+            Generar Clave Única
+          </button>
+
+          <div id="admin-generated-box" class="admin-generated-box hidden">
+            <span class="ntfy-channel-label" data-i18n="admin.generatedLabel">Clave generada para este ID</span>
+            <strong id="admin-generated-key" class="admin-generated-key"></strong>
+            <div class="standby-actions">
+              <button id="btn-admin-copy-key" class="btn btn-primary btn-sm" type="button" data-i18n="admin.btnCopyKey">
+                Copiar Clave
+              </button>
+              <button id="btn-admin-send-wa" class="btn btn-whatsapp btn-sm" type="button" data-i18n="admin.btnSendWa">
+                Enviar WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <form id="admin-prices-form" class="address-form" autocomplete="off">
+          <h3 class="admin-section-title" data-i18n="admin.pricesTitle">Ajuste de Precios Base (USD)</h3>
+          <p id="admin-rate-info" class="plans-rate-note"></p>
+          <div class="form-row-2">
+            <label class="form-field">
+              <span data-i18n="admin.priceMidLabel">Intermedio (USD)</span>
+              <input id="admin-price-intermedio" type="number" min="1" max="500" step="0.5" value="5">
+            </label>
+            <label class="form-field">
+              <span data-i18n="admin.priceProLabel">Premium (USD)</span>
+              <input id="admin-price-premium" type="number" min="1" max="500" step="0.5" value="10">
+            </label>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit" data-i18n="admin.btnSavePrices">
+            Guardar Precios
+          </button>
+          <p id="admin-prices-feedback" class="plan-feedback ok hidden" role="status"></p>
+        </form>
+      </div>
     </div>
   </section>
 
