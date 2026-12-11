@@ -179,7 +179,7 @@ const I18n = (() => {
       'license.amountLabel': 'Monto a abonar',
       'license.houseIdLabel': 'ID único de tu casa',
       'license.bindingNote': 'La clave de activación queda vinculada exclusivamente al ID único de esta casa y no funciona en otro teléfono.',
-      'license.btnRequestWa': 'Solicitar Clave por WhatsApp',
+      'license.btnRequestWa': 'Pedir Clave por WhatsApp',
       'license.keyInputLabel': '¿Ya recibiste tu clave? Pegala acá:',
       'license.keyPh': 'Ej: PRM-XXXX-XXXX',
       'license.btnActivate': 'Activar Licencia',
@@ -229,7 +229,7 @@ const I18n = (() => {
       'poster.step3': 'Aguardá mirando la pantalla',
       'poster.btnDownload': 'Descargar Cartel',
 
-      'help.btnOpen': '❓ ¿Cómo funciona? (Guía rápida)',
+      'help.btnOpen': '❓ ¿Cómo funciona?',
       'help.modalTitle': '¿Cómo funciona?',
       'help.intro': 'En 3 pasos simples ya tenés tu portero visor funcionando:',
       'help.step1Title': 'Pegá el QR en tu puerta',
@@ -242,7 +242,7 @@ const I18n = (() => {
       'help.installIphone': '<strong>🍎 iPhone:</strong> abrí en Safari → Compartir (⬆️) → <strong>"Agregar a inicio"</strong>.',
       'help.btnGotIt': 'Entendido, ¡empezar!',
 
-      'beta.gateTitle': '🔒 Acceso Privado - Versión de Prueba (30 días)',
+      'beta.gateTitle': '🔒 Acceso Privado - Versión de Prueba 30 días',
       'beta.gateDesc': 'Ingresá tu Código de Invitación personal para desbloquear el panel con todas las funciones del Plan Premium durante 30 días.',
       'beta.expiredTitle': '⏳ Prueba gratuita finalizada',
       'beta.expiredMsg': '⏳ Tu mes de prueba gratuita ha finalizado. ¡Muchas gracias por tu devolución! Contactanos para activar tu licencia definitiva.',
@@ -254,8 +254,8 @@ const I18n = (() => {
       'beta.btnUnlock': 'Desbloquear Acceso',
       'beta.errInvalid': 'Código de invitación inválido. Pedí tu código personal para acceder.',
       'beta.errAlreadyExpired': 'Este código de prueba ya cumplió sus 30 días. Contactanos para activar tu licencia definitiva.',
-      'beta.bannerPlural': 'Prueba Beta activa: te quedan {{days}} días',
-      'beta.bannerSingular': 'Prueba Beta activa: te queda 1 día',
+      'beta.bannerPlural': 'Prueba Beta: quedan {{days}} días',
+      'beta.bannerSingular': 'Prueba Beta: queda 1 día',
       'poster.btnPrint': 'Imprimir',
       'poster.btnCopyUrl': 'Copiar enlace del QR',
       'poster.qrOffline': 'Conectate a internet para generar el QR',
@@ -517,7 +517,7 @@ const I18n = (() => {
       'poster.step3': 'Wait while looking at the screen',
       'poster.btnDownload': 'Download Sign',
 
-      'help.btnOpen': '❓ How does it work? (Quick Guide)',
+      'help.btnOpen': '❓ How does it work?',
       'help.modalTitle': 'How does it work?',
       'help.intro': 'Your smart video doorbell is ready in 3 easy steps:',
       'help.step1Title': 'Stick the QR on your door',
@@ -805,7 +805,7 @@ const I18n = (() => {
       'poster.step3': 'Aguarde olhando para a tela',
       'poster.btnDownload': 'Baixar Cartaz',
 
-      'help.btnOpen': '❓ Como funciona? (Guia rápido)',
+      'help.btnOpen': '❓ Como funciona?',
       'help.modalTitle': 'Como funciona?',
       'help.intro': 'Em 3 passos simples seu porteiro inteligente já funciona:',
       'help.step1Title': 'Cole o QR na sua porta',
@@ -1328,9 +1328,6 @@ const PricingHelper = (() => {
       const ars = formatArsNumber(usd * currentRate);
       return `$ ${ars} ARS / mes (US$ ${usdStr})`;
     }
-    if (activeLang === 'pt') {
-      return `US$ ${usdStr} / mês`;
-    }
     return `US$ ${usdStr} / mo`;
   }
 
@@ -1596,12 +1593,24 @@ const BetaGateHelper = (() => {
     return { ok: false, message: I18n.t('beta.errInvalid') };
   }
 
+  function markPermanentLicense(rawKey) {
+    const existing = loadRecord();
+    if (existing && existing.isVip) return existing;
+    return saveRecord({
+      code: String(rawKey || 'LICENSE').trim().toUpperCase(),
+      activatedAt: Date.now(),
+      isVip: false,
+      isPermanentLicense: true
+    });
+  }
+
   return {
     BETA_CODES,
     VIP_CODE,
     BETA_DURATION_DAYS,
     getStatus,
-    redeemCode
+    redeemCode,
+    markPermanentLicense
   };
 })();
 
@@ -4081,15 +4090,18 @@ function initOwnerPage() {
 
   licenseActivateForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const result = PlanHelper.verifyAndActivateLicense(licenseKeyInput.value, ownerPeerId);
+    const enteredKey = licenseKeyInput.value;
+    const result = PlanHelper.verifyAndActivateLicense(enteredKey, ownerPeerId);
     licenseFeedback.textContent = result.message;
     licenseFeedback.className = `plan-feedback ${result.ok ? 'ok' : 'err'}`;
     showElement(licenseFeedback);
 
     if (result.ok) {
+      BetaGateHelper.markPermanentLicense(enteredKey);
       licenseKeyInput.value = '';
       refreshPlanUI();
       refreshDeliveryUI();
+      applyBetaGateUI();
       refreshHistoryCount();
       SoundEngine.vibratePattern([60, 40, 60]);
       window.setTimeout(() => {
