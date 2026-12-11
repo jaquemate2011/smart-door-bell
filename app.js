@@ -250,7 +250,7 @@ const I18n = (() => {
       'beta.contactWaMsg': '¡Hola! Finalizó mi mes de prueba gratuita en Portero Visor QR (ID: {{id}}). ¡Quiero activar mi licencia definitiva!',
       'beta.inputLabel': 'Código de Invitación',
       'beta.inputLabelExpired': 'Ingresá tu Licencia Definitiva o código VIP',
-      'beta.inputPh': 'Ej: XXXX-00',
+      'beta.inputPh': 'Ej: SDB-0000',
       'beta.btnUnlock': 'Desbloquear Acceso',
       'beta.errInvalid': 'Código de invitación inválido. Pedí tu código personal para acceder.',
       'beta.errAlreadyExpired': 'Este código de prueba ya cumplió sus 30 días. Contactanos para activar tu licencia definitiva.',
@@ -538,7 +538,7 @@ const I18n = (() => {
       'beta.contactWaMsg': 'Hi! My 30-day free trial of Smart QR Doorbell ended (ID: {{id}}). I would like to activate my permanent license!',
       'beta.inputLabel': 'Invitation Code',
       'beta.inputLabelExpired': 'Enter your Permanent License or VIP code',
-      'beta.inputPh': 'e.g. XXXX-00',
+      'beta.inputPh': 'e.g. SDB-0000',
       'beta.btnUnlock': 'Unlock Access',
       'beta.errInvalid': 'Invalid invitation code. Please request your personal code to access.',
       'beta.errAlreadyExpired': 'This trial code has already reached its 30-day limit. Contact us to activate your permanent license.',
@@ -826,7 +826,7 @@ const I18n = (() => {
       'beta.contactWaMsg': 'Olá! Meu mês de teste gratuito do Porteiro Inteligente QR terminou (ID: {{id}}). Quero ativar minha licença definitiva!',
       'beta.inputLabel': 'Código de Convite',
       'beta.inputLabelExpired': 'Digite sua Licença Definitiva ou código VIP',
-      'beta.inputPh': 'Ex: XXXX-00',
+      'beta.inputPh': 'Ex: SDB-0000',
       'beta.btnUnlock': 'Desbloquear Acesso',
       'beta.errInvalid': 'Código de convite inválido. Solicite seu código pessoal para acessar.',
       'beta.errAlreadyExpired': 'Este código de teste já completou os 30 dias. Entre em contato para ativar sua licença definitiva.',
@@ -1504,9 +1504,9 @@ const BetaGateHelper = (() => {
   const BETA_DURATION_MS = BETA_DURATION_DAYS * DAY_MS;
   const VIP_CODE = 'MARIANO-VIP';
   const BETA_CODES = new Set([
-    'BETA-01', 'BETA-02', 'BETA-03', 'BETA-04', 'BETA-05',
-    'BETA-06', 'BETA-07', 'BETA-08', 'BETA-09', 'BETA-10',
-    'BETA-11', 'BETA-12', 'BETA-13', 'BETA-14', 'BETA-15'
+    'SDB-8492', 'SDB-3710', 'SDB-9254', 'SDB-1608', 'SDB-5381',
+    'SDB-7049', 'SDB-2916', 'SDB-6435', 'SDB-4827', 'SDB-9513',
+    'SDB-3174', 'SDB-8062', 'SDB-5790', 'SDB-2468', 'SDB-6931'
   ]);
 
   function loadRecord() {
@@ -1540,6 +1540,11 @@ const BetaGateHelper = (() => {
 
     if (rec.isPermanentLicense) {
       return { state: 'licensed', isBetaMode: false, isVip: false, daysLeft: Infinity, code: rec.code };
+    }
+
+    // Revocar automáticamente cualquier código anterior que ya no esté en la lista vigente
+    if (!BETA_CODES.has(String(rec.code).trim().toUpperCase())) {
+      return { state: 'locked', isBetaMode: false, isVip: false, daysLeft: 0 };
     }
 
     const activatedAt = Number(rec.activatedAt || 0);
