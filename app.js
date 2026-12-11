@@ -8,6 +8,7 @@ const PLAN_STORAGE_KEY = 'portero_qr_plan_v1';
 const LANG_STORAGE_KEY = 'portero_qr_lang_v1';
 const DELIVERY_STORAGE_KEY = 'portero_qr_delivery_v1';
 const PRICES_STORAGE_KEY = 'portero_qr_prices_usd_v1';
+const BETA_STORAGE_KEY = 'portero_qr_beta_access_v1';
 
 // Servidores STUN públicos para atravesar NAT entre Wi-Fi y datos móviles (4G/5G)
 const PEER_CONFIG = {
@@ -237,7 +238,24 @@ const I18n = (() => {
       'help.step2Text': 'Tocá "Activar Sistema y Sonido" para recibir llamados (y activá las alertas en 2° plano para que suene con la pantalla bloqueada).',
       'help.step3Title': 'Atendé sin que te vean',
       'help.step3Text': 'Cuando toquen, vas a ver en vivo quién es. Mantené apretado el micrófono para hablar o tocá una respuesta rápida.',
+      'help.installAndroid': '<strong>📲 Android:</strong> abrí en Chrome → menú (⋮) → <strong>"Agregar a pantalla principal"</strong>.',
+      'help.installIphone': '<strong>🍎 iPhone:</strong> abrí en Safari → Compartir (⬆️) → <strong>"Agregar a inicio"</strong>.',
       'help.btnGotIt': 'Entendido, ¡empezar!',
+
+      'beta.gateTitle': '🔒 Acceso Privado - Versión de Prueba (30 días)',
+      'beta.gateDesc': 'Ingresá tu Código de Invitación personal para desbloquear el panel con todas las funciones del Plan Premium durante 30 días.',
+      'beta.expiredTitle': '⏳ Prueba gratuita finalizada',
+      'beta.expiredMsg': '⏳ Tu mes de prueba gratuita ha finalizado. ¡Muchas gracias por tu devolución! Contactanos para activar tu licencia definitiva.',
+      'beta.btnContactWa': 'Contactar por WhatsApp',
+      'beta.contactWaMsg': '¡Hola! Finalizó mi mes de prueba gratuita en Portero Visor QR (ID: {{id}}). ¡Quiero activar mi licencia definitiva!',
+      'beta.inputLabel': 'Código de Invitación',
+      'beta.inputLabelExpired': 'Ingresá tu Licencia Definitiva o código VIP',
+      'beta.inputPh': 'Ej: BETA-01',
+      'beta.btnUnlock': 'Desbloquear Acceso',
+      'beta.errInvalid': 'Código de invitación inválido. Pedí tu código personal para acceder.',
+      'beta.errAlreadyExpired': 'Este código de prueba ya cumplió sus 30 días. Contactanos para activar tu licencia definitiva.',
+      'beta.bannerPlural': 'Prueba Beta activa: te quedan {{days}} días',
+      'beta.bannerSingular': 'Prueba Beta activa: te queda 1 día',
       'poster.btnPrint': 'Imprimir',
       'poster.btnCopyUrl': 'Copiar enlace del QR',
       'poster.qrOffline': 'Conectate a internet para generar el QR',
@@ -508,7 +526,24 @@ const I18n = (() => {
       'help.step2Text': 'Tap "Activate System & Sound" to receive calls (and enable background alerts so it rings even with the screen locked).',
       'help.step3Title': 'Answer without being seen',
       'help.step3Text': 'When someone rings, you\'ll see them live. Hold the microphone button to talk or tap a quick reply.',
+      'help.installAndroid': '<strong>📲 Android:</strong> open in Chrome → menu (⋮) → <strong>"Add to Home screen"</strong>.',
+      'help.installIphone': '<strong>🍎 iPhone:</strong> open in Safari → Share (⬆️) → <strong>"Add to Home Screen"</strong>.',
       'help.btnGotIt': 'Got it, let\'s start!',
+
+      'beta.gateTitle': '🔒 Private Access - 30-Day Trial Version',
+      'beta.gateDesc': 'Enter your personal Invitation Code to unlock the owner panel with all Premium Plan features free for 30 days.',
+      'beta.expiredTitle': '⏳ Free trial ended',
+      'beta.expiredMsg': '⏳ Your 30-day free trial has ended. Thank you so much for your feedback! Contact us to activate your permanent license.',
+      'beta.btnContactWa': 'Contact via WhatsApp',
+      'beta.contactWaMsg': 'Hi! My 30-day free trial of Smart QR Doorbell ended (ID: {{id}}). I would like to activate my permanent license!',
+      'beta.inputLabel': 'Invitation Code',
+      'beta.inputLabelExpired': 'Enter your Permanent License or VIP code',
+      'beta.inputPh': 'e.g. BETA-01',
+      'beta.btnUnlock': 'Unlock Access',
+      'beta.errInvalid': 'Invalid invitation code. Please request your personal code to access.',
+      'beta.errAlreadyExpired': 'This trial code has already reached its 30-day limit. Contact us to activate your permanent license.',
+      'beta.bannerPlural': 'Active Beta Trial: {{days}} days left',
+      'beta.bannerSingular': 'Active Beta Trial: 1 day left',
       'poster.btnPrint': 'Print',
       'poster.btnCopyUrl': 'Copy QR link',
       'poster.qrOffline': 'Connect to internet to generate QR',
@@ -779,7 +814,24 @@ const I18n = (() => {
       'help.step2Text': 'Toque em "Ativar Sistema e Som" para receber chamadas (e ative os alertas em 2º plano para tocar com a tela bloqueada).',
       'help.step3Title': 'Atenda sem ser visto',
       'help.step3Text': 'Quando tocarem, você verá ao vivo quem é. Segure o microfone para falar ou toque em uma resposta rápida.',
+      'help.installAndroid': '<strong>📲 Android:</strong> abra no Chrome → menu (⋮) → <strong>"Adicionar à tela inicial"</strong>.',
+      'help.installIphone': '<strong>🍎 iPhone:</strong> abra no Safari → Compartilhar (⬆️) → <strong>"Adicionar à Tela de Início"</strong>.',
       'help.btnGotIt': 'Entendi, começar!',
+
+      'beta.gateTitle': '🔒 Acesso Privado - Versão de Teste (30 dias)',
+      'beta.gateDesc': 'Digite seu Código de Convite pessoal para liberar o painel com todos os recursos do Plano Premium grátis por 30 dias.',
+      'beta.expiredTitle': '⏳ Período de teste encerrado',
+      'beta.expiredMsg': '⏳ Seu mês de teste gratuito terminou. Muito obrigado pelo seu retorno! Entre em contato para ativar sua licença definitiva.',
+      'beta.btnContactWa': 'Falar pelo WhatsApp',
+      'beta.contactWaMsg': 'Olá! Meu mês de teste gratuito do Porteiro Inteligente QR terminou (ID: {{id}}). Quero ativar minha licença definitiva!',
+      'beta.inputLabel': 'Código de Convite',
+      'beta.inputLabelExpired': 'Digite sua Licença Definitiva ou código VIP',
+      'beta.inputPh': 'Ex: BETA-01',
+      'beta.btnUnlock': 'Desbloquear Acesso',
+      'beta.errInvalid': 'Código de convite inválido. Solicite seu código pessoal para acessar.',
+      'beta.errAlreadyExpired': 'Este código de teste já completou os 30 dias. Entre em contato para ativar sua licença definitiva.',
+      'beta.bannerPlural': 'Teste Beta ativo: restam {{days}} dias',
+      'beta.bannerSingular': 'Teste Beta ativo: resta 1 dia',
       'poster.btnPrint': 'Imprimir',
       'poster.btnCopyUrl': 'Copiar link do QR',
       'poster.qrOffline': 'Conecte-se à internet para gerar o QR',
@@ -1443,6 +1495,113 @@ const PlanHelper = (() => {
     generateLicenseKey,
     verifyAndActivateLicense,
     checkAdminPassword
+  };
+})();
+
+/* ==========================================================================
+   ACCESO BETA PRIVADO (15 CÓDIGOS DE 30 DÍAS + CÓDIGO MAESTRO VIP)
+   ========================================================================== */
+const BetaGateHelper = (() => {
+  const BETA_DURATION_DAYS = 30;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const BETA_DURATION_MS = BETA_DURATION_DAYS * DAY_MS;
+  const VIP_CODE = 'MARIANO-VIP';
+  const BETA_CODES = new Set([
+    'BETA-01', 'BETA-02', 'BETA-03', 'BETA-04', 'BETA-05',
+    'BETA-06', 'BETA-07', 'BETA-08', 'BETA-09', 'BETA-10',
+    'BETA-11', 'BETA-12', 'BETA-13', 'BETA-14', 'BETA-15'
+  ]);
+
+  function loadRecord() {
+    try {
+      const raw = localStorage.getItem(BETA_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveRecord(record) {
+    try {
+      localStorage.setItem(BETA_STORAGE_KEY, JSON.stringify(record));
+    } catch (_) {}
+    return record;
+  }
+
+  function getStatus(nowTs) {
+    const now = typeof nowTs === 'number' ? nowTs : Date.now();
+    const rec = loadRecord();
+    if (!rec || !rec.code) {
+      return { state: 'locked', isBetaMode: false, isVip: false, daysLeft: 0 };
+    }
+
+    if (rec.isVip || rec.code === VIP_CODE) {
+      return { state: 'vip', isBetaMode: false, isVip: true, daysLeft: Infinity, code: rec.code };
+    }
+
+    if (rec.isPermanentLicense) {
+      return { state: 'licensed', isBetaMode: false, isVip: false, daysLeft: Infinity, code: rec.code };
+    }
+
+    const activatedAt = Number(rec.activatedAt || 0);
+    const remainingMs = (activatedAt + BETA_DURATION_MS) - now;
+    if (remainingMs <= 0) {
+      return { state: 'expired', isBetaMode: true, isVip: false, daysLeft: 0, code: rec.code };
+    }
+
+    const daysLeft = Math.max(1, Math.ceil(remainingMs / DAY_MS));
+    return { state: 'beta_active', isBetaMode: true, isVip: false, daysLeft, code: rec.code };
+  }
+
+  function redeemCode(rawCode, houseId, nowTs) {
+    const now = typeof nowTs === 'number' ? nowTs : Date.now();
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) {
+      return { ok: false, message: I18n.t('beta.errInvalid') };
+    }
+
+    // 1) Código maestro sin vencimiento
+    if (code === VIP_CODE) {
+      saveRecord({ code: VIP_CODE, activatedAt: now, isVip: true });
+      PlanHelper.setPlan('premium');
+      return { ok: true, mode: 'vip' };
+    }
+
+    // 2) Uno de los 15 códigos Beta individuales de 30 días
+    if (BETA_CODES.has(code)) {
+      const existing = loadRecord();
+      if (existing && existing.code === code && !existing.isVip) {
+        const remaining = (Number(existing.activatedAt || 0) + BETA_DURATION_MS) - now;
+        if (remaining <= 0) {
+          return { ok: false, message: I18n.t('beta.errAlreadyExpired') };
+        }
+      }
+      saveRecord({ code, activatedAt: now, isVip: false });
+      // Regalo: habilita automáticamente Plan Premium completo durante los 30 días
+      PlanHelper.setPlan('premium');
+      return { ok: true, mode: 'beta' };
+    }
+
+    // 3) Si el usuario ya recibió una Licencia Única definitiva para su casaId, también desbloquea
+    if (houseId) {
+      const lic = PlanHelper.verifyAndActivateLicense(code, houseId);
+      if (lic.ok) {
+        saveRecord({ code, activatedAt: now, isVip: false, isPermanentLicense: true });
+        return { ok: true, mode: 'licensed', plan: lic.plan };
+      }
+    }
+
+    return { ok: false, message: I18n.t('beta.errInvalid') };
+  }
+
+  return {
+    BETA_CODES,
+    VIP_CODE,
+    BETA_DURATION_DAYS,
+    getStatus,
+    redeemCode
   };
 })();
 
@@ -2548,6 +2707,19 @@ function initOwnerPage() {
   const btnClearHistory = document.getElementById('btn-clear-history');
 
   const ownerPanelTitle = document.getElementById('owner-panel-title');
+  const betaGateOverlay = document.getElementById('beta-gate-overlay');
+  const betaGateIcon = document.getElementById('beta-gate-icon');
+  const betaGateTitle = document.getElementById('beta-gate-title');
+  const betaGateDesc = document.getElementById('beta-gate-desc');
+  const betaExpiredBox = document.getElementById('beta-expired-box');
+  const btnBetaContactWa = document.getElementById('btn-beta-contact-wa');
+  const betaInputLabel = document.getElementById('beta-input-label');
+  const betaGateForm = document.getElementById('beta-gate-form');
+  const betaCodeInput = document.getElementById('beta-code-input');
+  const betaGateError = document.getElementById('beta-gate-error');
+  const betaStatusBanner = document.getElementById('beta-status-banner');
+  const betaStatusText = document.getElementById('beta-status-text');
+
   const btnOpenHelpGuide = document.getElementById('btn-open-help-guide');
   const helpGuideModal = document.getElementById('help-guide-modal');
   const btnCloseHelpModal = document.getElementById('btn-close-help-modal');
@@ -2680,6 +2852,7 @@ function initOwnerPage() {
     }
     refreshPlanUI();
     refreshDeliveryUI();
+    applyBetaGateUI();
     if (licenseModal && !licenseModal.classList.contains('hidden')) {
       renderLicenseModalContent();
     }
@@ -2799,6 +2972,58 @@ function initOwnerPage() {
     toastTimeout = window.setTimeout(() => {
       hideElement(sentToast);
     }, 2400);
+  }
+
+  // ========================================================================
+  // CONTROL DE ACCESO BETA PRIVADO (30 DÍAS + PREMIUM + OCULTAR COMPARTIR)
+  // ========================================================================
+  function applyBetaGateUI() {
+    if (!betaGateOverlay) return;
+    const status = BetaGateHelper.getStatus();
+
+    if (status.state === 'locked') {
+      betaGateIcon.textContent = '🔒';
+      betaGateTitle.textContent = I18n.t('beta.gateTitle');
+      betaInputLabel.textContent = I18n.t('beta.inputLabel');
+      showElement(betaGateDesc);
+      hideElement(betaExpiredBox);
+      showElement(betaGateOverlay);
+      hideElement(betaStatusBanner);
+      hideElement(btnShareAppSetup);
+      hideElement(btnShareAppStandby);
+      return;
+    }
+
+    if (status.state === 'expired') {
+      betaGateIcon.textContent = '⏳';
+      betaGateTitle.textContent = I18n.t('beta.expiredTitle');
+      betaInputLabel.textContent = I18n.t('beta.inputLabelExpired');
+      hideElement(betaGateDesc);
+      showElement(betaExpiredBox);
+      showElement(betaGateOverlay);
+      hideElement(betaStatusBanner);
+      hideElement(btnShareAppSetup);
+      hideElement(btnShareAppStandby);
+      return;
+    }
+
+    hideElement(betaGateOverlay);
+
+    if (status.state === 'beta_active') {
+      betaStatusText.textContent =
+        status.daysLeft === 1
+          ? I18n.t('beta.bannerSingular')
+          : I18n.t('beta.bannerPlural', { days: status.daysLeft });
+      showElement(betaStatusBanner);
+      // Ocultar "Compartir App" durante la prueba Beta para evitar reenvíos sin permiso
+      hideElement(btnShareAppSetup);
+      hideElement(btnShareAppStandby);
+    } else {
+      // Acceso VIP (MARIANO-VIP) o Licencia Definitiva
+      hideElement(betaStatusBanner);
+      showElement(btnShareAppSetup);
+      showElement(btnShareAppStandby);
+    }
   }
 
   // ========================================================================
@@ -3524,8 +3749,41 @@ function initOwnerPage() {
   btnActivate.addEventListener('click', () => activateOwnerSystem(true));
 
   const ownerUrlParams = new URLSearchParams(window.location.search);
-  if (ownerUrlParams.get('autostart') === '1') {
+  const initialBetaStatus = BetaGateHelper.getStatus();
+  if (
+    ownerUrlParams.get('autostart') === '1' &&
+    initialBetaStatus.state !== 'locked' &&
+    initialBetaStatus.state !== 'expired'
+  ) {
     activateOwnerSystem(false);
+  }
+
+  // Eventos de la pantalla de bloqueo Beta Privado
+  if (betaGateForm) {
+    betaGateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = BetaGateHelper.redeemCode(betaCodeInput.value, ownerPeerId);
+      if (res.ok) {
+        betaCodeInput.value = '';
+        hideElement(betaGateError);
+        refreshPlanUI();
+        refreshDeliveryUI();
+        applyBetaGateUI();
+        SoundEngine.vibratePattern([60, 40, 60]);
+      } else {
+        betaGateError.textContent = res.message;
+        showElement(betaGateError);
+      }
+    });
+  }
+
+  if (btnBetaContactWa) {
+    btnBetaContactWa.addEventListener('click', () => {
+      const msg = I18n.t('beta.contactWaMsg', { id: ownerPeerId });
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!popup) window.location.href = waUrl;
+    });
   }
 
   // Copiar Código de Canal ntfy

@@ -12,6 +12,57 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body data-page="owner">
+  <!-- Pantalla de Bloqueo: Acceso Beta Privado (Prueba de 30 días) -->
+  <section id="beta-gate-overlay" class="beta-gate-overlay no-print hidden" aria-label="Acceso Privado Beta">
+    <div class="beta-gate-inner">
+      <div class="lang-bar" role="group" aria-label="Idioma / Language">
+        <button class="lang-btn" type="button" data-lang="es">ES</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" type="button" data-lang="en">EN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button class="lang-btn" type="button" data-lang="pt">PT</button>
+      </div>
+
+      <div class="beta-gate-card">
+        <div id="beta-gate-icon" class="beta-gate-icon" aria-hidden="true">🔒</div>
+        <h2 id="beta-gate-title" class="beta-gate-title" data-i18n="beta.gateTitle">
+          🔒 Acceso Privado - Versión de Prueba (30 días)
+        </h2>
+        <p id="beta-gate-desc" class="beta-gate-desc" data-i18n="beta.gateDesc">
+          Ingresá tu Código de Invitación personal para desbloquear el panel con todas las funciones del Plan Premium durante 30 días.
+        </p>
+
+        <!-- Mensaje especial cuando ya vencieron los 30 días -->
+        <div id="beta-expired-box" class="beta-expired-box hidden" role="alert">
+          <p id="beta-expired-text" class="beta-expired-text" data-i18n="beta.expiredMsg">
+            ⏳ Tu mes de prueba gratuita ha finalizado. ¡Muchas gracias por tu devolución! Contactanos para activar tu licencia definitiva.
+          </p>
+          <button id="btn-beta-contact-wa" class="btn btn-whatsapp btn-sm" type="button" data-i18n="beta.btnContactWa">
+            Contactar por WhatsApp
+          </button>
+        </div>
+
+        <form id="beta-gate-form" class="beta-gate-form" autocomplete="off">
+          <label class="form-field">
+            <span id="beta-input-label" data-i18n="beta.inputLabel">Código de Invitación</span>
+            <input
+              id="beta-code-input"
+              type="text"
+              placeholder="Ej: BETA-01"
+              data-i18n-placeholder="beta.inputPh"
+              maxlength="32"
+              required
+            >
+          </label>
+          <button id="btn-beta-unlock" class="btn btn-success btn-xl" type="submit" data-i18n="beta.btnUnlock">
+            Desbloquear Acceso
+          </button>
+          <p id="beta-gate-error" class="plan-feedback err hidden" role="alert"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- Pantalla base: Activación y Espera -->
   <main id="owner-main-shell" class="app-shell">
     <!-- Selector rápido de idioma arriba de todo -->
@@ -21,6 +72,11 @@
       <button class="lang-btn" type="button" data-lang="en">EN</button>
       <span class="lang-sep" aria-hidden="true">|</span>
       <button class="lang-btn" type="button" data-lang="pt">PT</button>
+    </div>
+
+    <!-- Cartelito discreto de días restantes en Prueba Beta -->
+    <div id="beta-status-banner" class="beta-status-banner no-print hidden" role="status">
+      <span id="beta-status-text"></span>
     </div>
 
     <header class="app-header">
@@ -321,6 +377,16 @@
             </p>
           </div>
         </article>
+      </div>
+
+      <!-- Aclaración de instalación en Android y iPhone -->
+      <div class="help-install-box">
+        <p class="help-install-line" data-i18n-html="help.installAndroid">
+          <strong>📲 Android:</strong> abrí en Chrome → menú (⋮) → <strong>"Agregar a pantalla principal"</strong>.
+        </p>
+        <p class="help-install-line" data-i18n-html="help.installIphone">
+          <strong>🍎 iPhone:</strong> abrí en Safari → Compartir (⬆️) → <strong>"Agregar a inicio"</strong>.
+        </p>
       </div>
 
       <button id="btn-help-got-it" class="btn btn-success btn-xl" type="button" data-i18n="help.btnGotIt">
